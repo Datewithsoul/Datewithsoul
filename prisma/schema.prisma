@@ -203,6 +203,7 @@ model PaymentSetting {
 enum Role {
   CUSTOMER
   ADMIN
+  STAFF // back-office staff, limited to ROLE_ACCESS in lib/permissions.ts
 }
 
 enum ClassEventStatus {

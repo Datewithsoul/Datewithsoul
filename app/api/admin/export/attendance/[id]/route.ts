@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { checkAdmin } from "@/lib/require-admin";
+import { checkAccess } from "@/lib/require-admin";
 import { ATTENDEE_BOOKING_STATUSES } from "@/lib/booking-status";
 import { adminCheckFailure, csvResponse, toCsv } from "@/lib/csv";
 
@@ -11,7 +11,7 @@ const HEADER = ["ลำดับ", "ชื่อ LINE", "ชื่อ-นาม�
 
 // The paid participants of one class round, matching /admin/attendance/[id]
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await checkAdmin();
+  const auth = await checkAccess("attendance");
   if (!auth.ok) return adminCheckFailure(auth.reason);
 
   const { id } = await params;

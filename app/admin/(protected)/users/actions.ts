@@ -3,8 +3,9 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/require-admin";
+import type { Role } from "@/app/generated/prisma";
 
-export async function updateUserRole(userId: string, role: "ADMIN" | "CUSTOMER") {
+export async function updateUserRole(userId: string, role: Role) {
   await requireAdmin();
   try {
     await prisma.user.update({
@@ -33,7 +34,7 @@ export async function deleteUser(userId: string) {
 
 import { createAdminClient } from "@/utils/supabase/admin";
 
-export async function addUser(data: { name: string; role: "ADMIN" | "CUSTOMER"; phone?: string; username?: string; password?: string }) {
+export async function addUser(data: { name: string; role: Role; phone?: string; username?: string; password?: string }) {
   await requireAdmin();
   try {
     let newUserId = undefined;
@@ -105,7 +106,7 @@ export async function addUser(data: { name: string; role: "ADMIN" | "CUSTOMER"; 
   }
 }
 
-export async function editUser(userId: string, data: { name: string; role: "ADMIN" | "CUSTOMER"; phone?: string }) {
+export async function editUser(userId: string, data: { name: string; role: Role; phone?: string }) {
   await requireAdmin();
   try {
     await prisma.user.update({

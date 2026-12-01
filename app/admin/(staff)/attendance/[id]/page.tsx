@@ -6,10 +6,13 @@ import Link from "next/link";
 import { ArrowLeft, Download } from "lucide-react";
 import { AttendanceToggle } from "./attendance-toggle";
 import { SendReminderButton } from "./send-reminder-button";
+import { checkAdmin } from "@/lib/require-admin";
 
 export default async function AttendancePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const id = params.id;
+  // Messaging customers on LINE is ADMIN only; staff just check people in
+  const isAdmin = (await checkAdmin()).ok;
 
   const classEvent = await prisma.classEvent.findUnique({
     where: { id },
@@ -50,7 +53,7 @@ export default async function AttendancePage(props: { params: Promise<{ id: stri
           >
             <Download className="h-4 w-4" aria-hidden="true" /> รายชื่อ CSV
           </a>
-          <SendReminderButton classEventId={classEvent.id} totalSeats={totalPaidSeats} />
+          {isAdmin && <SendReminderButton classEventId={classEvent.id} totalSeats={totalPaidSeats} />}
         </div>
       </div>
 

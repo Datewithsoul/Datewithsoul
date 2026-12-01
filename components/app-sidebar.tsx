@@ -4,6 +4,8 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { BookOpen, Calendar, LayoutDashboard, Users, CreditCard, MessageSquare, BarChart3, CheckSquare, GalleryVerticalEnd, Ticket, Landmark, History, Bell } from "lucide-react"
+import type { Role } from "@/app/generated/prisma"
+import { backOfficeHome, canAccess, type Permission } from "@/lib/permissions"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar"
 
 /** Work waiting for an admin, shown as a badge on its menu item */
@@ -17,6 +19,8 @@ type NavItem = {
   url: string
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
   countKey?: keyof AdminPendingCounts
+  /** Who besides ADMIN sees it; no permission means ADMIN only */
+  permission?: Permission
 }
 
 const navGroups: { label: string; items: NavItem[] }[] = [
@@ -33,7 +37,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "จัดการคลาสเรียน",
     items: [
       { title: "คอร์สเรียน", url: "/admin/classes", icon: Calendar },
-      { title: "เช็คชื่อเข้าเรียน", url: "/admin/attendance", icon: CheckSquare },
+      { title: "เช็คชื่อเข้าเรียน", url: "/admin/attendance", icon: CheckSquare, permission: "attendance" },
     ],
   },
   {
@@ -52,14 +56,17 @@ const navGroups: { label: string; items: NavItem[] }[] = [
 // Beyond this the exact number doesn't change what the admin does next
 const MAX_BADGE_COUNT = 99
 
-export function AppSidebar({ counts, ...props }: React.ComponentProps<typeof Sidebar> & { counts?: AdminPendingCounts }) {
+export function AppSidebar({ role, counts, ...props }: React.ComponentProps<typeof Sidebar> & { role: Role; counts?: AdminPendingCounts }) {
   const pathname = usePathname()
+  const groups = navGroups
+    .map((group) => ({ ...group, items: group.items.filter((item) => canAccess(role, item.permission)) }))
+    .filter((group) => group.items.length > 0)
   return (
     <Sidebar {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />}>
+            <SidebarMenuButton size="lg" render={<Link href={backOfficeHome(role)} />}>
               <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
                 <GalleryVerticalEnd className="size-4" aria-hidden="true" />
               </div>
@@ -72,7 +79,7 @@ export function AppSidebar({ counts, ...props }: React.ComponentProps<typeof Sid
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {navGroups.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label} className="px-2 py-1.5">
             <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold tracking-wide text-sidebar-foreground/55">
               {group.label}

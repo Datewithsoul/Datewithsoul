@@ -27,6 +27,7 @@ const paymentMap = {
 
 const roleMap = {
   ADMIN: { label: "ผู้ดูแลระบบ", tone: "neutral" },
+  STAFF: { label: "สตาฟ", tone: "neutral" },
   CUSTOMER: { label: "ลูกค้า", tone: "outline" },
 } as const;
 

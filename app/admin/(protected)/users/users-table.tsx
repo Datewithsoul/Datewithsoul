@@ -86,7 +86,7 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
 
   const handleAdd = async () => {
     if (!name) return toast.error("กรุณากรอกชื่อ");
-    if (role === "ADMIN" && (!username || !password)) return toast.error("กรุณากรอกชื่อผู้ใช้และรหัสผ่านสำหรับแอดมิน");
+    if (role !== "CUSTOMER" && (!username || !password)) return toast.error("กรุณากรอกชื่อผู้ใช้และรหัสผ่านสำหรับแอดมิน");
     
     const res = await addUser({ name, role, phone, username, password });
     if (res.success) {
@@ -150,12 +150,13 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
               <Select value={currentRole} onValueChange={(val) => val && handleRoleChange(val)}>
             <SelectTrigger id="role-filter" className="w-full sm:w-36">
               <SelectValue placeholder="ทุกบทบาท">
-                {{ "ALL": "ทั้งหมด", "ADMIN": "Admin", "CUSTOMER": "User" }[currentRole] || "ทุกบทบาท"}
+                {{ "ALL": "ทั้งหมด", "ADMIN": "Admin", "STAFF": "Staff", "CUSTOMER": "User" }[currentRole] || "ทุกบทบาท"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">ทั้งหมด</SelectItem>
               <SelectItem value="ADMIN">Admin</SelectItem>
+              <SelectItem value="STAFF">Staff</SelectItem>
               <SelectItem value="CUSTOMER">User</SelectItem>
             </SelectContent>
           </Select>
@@ -285,12 +286,13 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
               <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="เลือกบทบาท">
-                    {{ "ADMIN": "Admin", "CUSTOMER": "Customer" }[role]}
+                    {{ "ADMIN": "Admin", "STAFF": "Staff (เช็คชื่อ)", "CUSTOMER": "Customer" }[role]}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="CUSTOMER">Customer</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
+                  <SelectItem value="STAFF">Staff (เช็คชื่อ)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -341,12 +343,13 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
               <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="เลือกบทบาท">
-                    {{ "ADMIN": "Admin", "CUSTOMER": "Customer" }[role]}
+                    {{ "ADMIN": "Admin", "STAFF": "Staff (เช็คชื่อ)", "CUSTOMER": "Customer" }[role]}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="CUSTOMER">Customer</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
+                  <SelectItem value="STAFF">Staff (เช็คชื่อ)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

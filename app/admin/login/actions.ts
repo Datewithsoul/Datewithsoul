@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { prisma } from "@/lib/prisma";
+import { backOfficeHome } from "@/lib/permissions";
 
 export async function adminLogin(formData: FormData) {
   const emailInput = formData.get("email") as string;
@@ -63,10 +64,12 @@ export async function adminLogin(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
     const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-    if (dbUser?.role !== "ADMIN") {
+    const home = backOfficeHome(dbUser?.role);
+    if (home === "/") {
       await supabase.auth.signOut();
       redirect("/admin/login?error=" + encodeURIComponent("บัญชีนี้ไม่มีสิทธิ์เข้าถึงระบบจัดการ"));
     }
+    redirect(home);
   }
 
   redirect("/admin");
