@@ -15,13 +15,14 @@ import {
   canSubmitBookingRequest,
 } from "@/lib/booking-status";
 import { bangkokToday } from "@/lib/bangkok-date";
+import { formatClassEventLabel } from "@/lib/class-event-label";
 import { RequestPolicyDialog } from "@/components/checkout/booking-policy-dialog";
 
 interface ChangeRequestButtonsProps {
   bookingId: string;
   classDate: Date;
   changeCount: number;
-  availableClasses: { id: string; name: string; date: Date; startTime: string }[];
+  availableClasses: { id: string; name: string; date: Date; startTime: string; endTime: string }[];
 }
 
 const textareaClassName =
@@ -39,6 +40,9 @@ export function ChangeRequestButtons({ bookingId, classDate, changeCount, availa
   if (new Date(classDate) < bangkokToday()) {
     return <span className="text-xs text-red-500 font-medium">*เลยวันและเวลาคลาสเรียนแล้ว ไม่สามารถขอเปลี่ยนรอบได้</span>;
   }
+
+  // Base UI shows the raw value (the round id) in the trigger unless it is given the labels
+  const roundOptions = availableClasses.map((c) => ({ value: c.id, label: formatClassEventLabel(c) }));
 
   const acceptPolicy = () => {
     setOpenDialog(policyFor);
@@ -117,10 +121,15 @@ export function ChangeRequestButtons({ bookingId, classDate, changeCount, availa
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="new-class">เลือกรอบเรียนใหม่</Label>
-              <Select value={selectedEventId} onValueChange={(value) => setSelectedEventId(value ?? "")}>
-                <SelectTrigger id="new-class"><SelectValue placeholder="คลิกเพื่อเลือกรอบเรียน" /></SelectTrigger>
+              <Select items={roundOptions} value={selectedEventId} onValueChange={(value) => setSelectedEventId(value ?? "")}>
+                {/* Wrap, never clip: the time at the end is all that tells same-day rounds apart */}
+                <SelectTrigger id="new-class" className="w-full whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none"><SelectValue placeholder="คลิกเพื่อเลือกรอบเรียน" /></SelectTrigger>
                 <SelectContent>
-                  {availableClasses.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} - {new Date(c.date).toLocaleDateString("th-TH")} ({c.startTime})</SelectItem>)}
+                  {roundOptions.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      <span className="whitespace-normal">{label}</span>
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

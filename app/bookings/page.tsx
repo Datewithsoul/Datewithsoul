@@ -63,8 +63,8 @@ export default async function BookingsPage() {
       date: { gt: new Date() },
       totalSeats: { gt: 0 },
     },
-    select: { id: true, name: true, date: true, startTime: true },
-    orderBy: { date: "asc" },
+    select: { id: true, name: true, date: true, startTime: true, endTime: true },
+    orderBy: [{ date: "asc" }, { startTime: "asc" }],
   });
 
   const today = bangkokToday();
