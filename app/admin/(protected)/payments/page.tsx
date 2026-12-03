@@ -8,7 +8,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AdminPageHeader } from "@/components/admin-page-header";
-import { BookingStatusBadge } from "@/components/admin-status-badge";
 import { AdminBookingDialog, type BookingWithDetails } from "@/components/admin-booking-dialog";
 import { BookingStatus, PaymentStatus, Prisma } from "@/app/generated/prisma";
 import { Search } from "lucide-react";
@@ -35,7 +34,6 @@ type ReviewEntry = {
   classes: BookingWithDetails["classEvent"][];
   amountDue: number;
   slipUploadedAt: Date | null;
-  status: string;
 };
 
 function toReviewEntries(bookings: BookingWithDetails[]): ReviewEntry[] {
@@ -54,7 +52,6 @@ function toReviewEntries(bookings: BookingWithDetails[]): ReviewEntry[] {
       classes: [booking.classEvent],
       amountDue: group ? group.totalPrice : booking.totalPrice,
       slipUploadedAt: payment?.slipUrl ? payment.updatedAt : null,
-      status: group ? group.status : booking.status,
     });
   }, new Map<string, ReviewEntry>());
   return [...entries.values()];
@@ -136,7 +133,7 @@ export default async function AdminPayments(props: {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <AdminPageHeader
         title="ตรวจสอบการชำระเงิน"
-        description="ตรวจสลิปที่ส่งเข้ามา แล้วอนุมัติหรือปฏิเสธรายการ"
+        description="รายการเก่าสุดอยู่บนสุด"
       />
 
       <section className="border border-[#ddd4c8] bg-white shadow-sm">
@@ -163,16 +160,15 @@ export default async function AdminPayments(props: {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="px-5 text-[#6a5d50]">ลูกค้า</TableHead>
                 <TableHead className="text-[#6a5d50]">คอร์สที่จอง</TableHead>
-                <TableHead className="text-[#6a5d50]">แจ้งโอนเมื่อ</TableHead>
+                <TableHead className="text-[#6a5d50]">ส่งสลิปเมื่อ</TableHead>
                 <TableHead className="text-right text-[#6a5d50]">ยอดโอน (บาท)</TableHead>
-                <TableHead className="text-[#6a5d50]">สถานะ</TableHead>
-                <TableHead className="text-[#6a5d50]">ถัดไป</TableHead>
+                <TableHead className="px-5"><span className="sr-only">ตรวจสลิป</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {entries.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={6} className="px-5 py-10 text-center text-[#6a5d50]">
+                  <TableCell colSpan={5} className="px-5 py-10 text-center text-[#6a5d50]">
                     ไม่มีรายการรอตรวจสอบการชำระเงินในขณะนี้
                   </TableCell>
                 </TableRow>
@@ -185,17 +181,11 @@ export default async function AdminPayments(props: {
                     <TableCell className="py-4">
                       <ClassList classes={entry.classes} />
                     </TableCell>
-                    <TableCell className="py-4">
-                      <div className="text-sm font-medium text-[#3d3229]">{formatUploadedAt(entry.slipUploadedAt)}</div>
-                      <div className="text-xs text-[#6a5d50] mt-0.5">เวลาส่งสลิป</div>
-                    </TableCell>
+                    <TableCell className="py-4 text-sm text-[#3d3229]">{formatUploadedAt(entry.slipUploadedAt)}</TableCell>
                     <TableCell className="text-right tabular-nums font-medium py-4 text-[#8a6d1f]">
                       ฿{entry.amountDue.toLocaleString("th-TH")}
                     </TableCell>
-                    <TableCell className="py-4">
-                      <BookingStatusBadge status={entry.status} />
-                    </TableCell>
-                    <TableCell className="px-5 py-4 flex items-start gap-2">
+                    <TableCell className="px-5 py-4 text-right">
                       <AdminBookingDialog booking={entry.booking} triggerLabel="ตรวจสลิป" />
                     </TableCell>
                   </TableRow>
@@ -214,11 +204,8 @@ export default async function AdminPayments(props: {
           ) : (
             entries.map((entry) => (
               <div key={entry.key} className="bg-white p-4 rounded-md border border-[#ddd4c8] shadow-sm flex flex-col gap-3">
-                <div className="flex justify-between items-start gap-2 border-b border-[#ddd4c8] pb-3">
-                  <div>
-                    <AdminCustomerName name={entry.booking.user.name} lineName={entry.booking.user.lineName} phone={entry.booking.user.phone} nameClassName="text-base" />
-                  </div>
-                  <BookingStatusBadge status={entry.status} />
+                <div className="border-b border-[#ddd4c8] pb-3">
+                  <AdminCustomerName name={entry.booking.user.name} lineName={entry.booking.user.lineName} phone={entry.booking.user.phone} nameClassName="text-base" />
                 </div>
 
                 <ClassList classes={entry.classes} />

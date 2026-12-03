@@ -7,16 +7,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AdminPageHeader } from "@/components/admin-page-header";
+import { AdminPageHeader, AdminPrimaryLink } from "@/components/admin-page-header";
 import { BookingStatusBadge } from "@/components/admin-status-badge";
 import { AdminBookingControls } from "@/components/admin-booking-controls";
 import { AdminChangeClassDialog } from "@/components/admin-change-class-dialog";
 import { AdminBookingFilters } from "@/components/admin-booking-filters";
 import { AdminBookingDialog } from "@/components/admin-booking-dialog";
-import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { buildAdminBookingWhere } from "@/lib/admin-booking-filters";
-import { Button } from "@/components/ui/button";
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { AdminGroupedBookingRow, type BookingTableRow } from "@/components/admin-grouped-booking-row";
 import { maskSlipUrl } from "@/lib/slips";
@@ -133,22 +131,16 @@ export default async function AdminBookings(props: {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <AdminPageHeader
         title="รายการจอง"
-        description="ค้นหา ดูสถานะ และจัดการรายการจองของลูกค้า"
         action={
-          <Link href="/admin/bookings/create">
-            <Button className="admin-btn-primary h-9 px-3.5 text-sm gap-2">
-              <span>+ สร้างการจองให้ลูกค้า</span>
-            </Button>
-          </Link>
+          <AdminPrimaryLink href="/admin/bookings/create">
+            <Plus className="h-4 w-4" /> สร้างการจองให้ลูกค้า
+          </AdminPrimaryLink>
         }
       />
 
       <section className="border border-[#ddd4c8] bg-white shadow-sm">
         <div className="border-b border-[#ddd4c8] px-5 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h2 className="text-base font-semibold text-[#3d3229]">รายการทั้งหมด</h2>
-            <p className="mt-1 text-sm text-[#6a5d50]">แสดง {bookings.length.toLocaleString("th-TH")} รายการ</p>
-          </div>
+          <p className="text-sm text-[#6a5d50]">พบ {totalItems.toLocaleString("th-TH")} รายการ</p>
           <a
             href={exportHref}
             download

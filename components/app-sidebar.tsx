@@ -43,7 +43,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "ข้อมูลและการตั้งค่า",
     items: [
-      { title: "ลูกค้า", url: "/admin/users", icon: Users },
+      { title: "ผู้ใช้งาน", url: "/admin/users", icon: Users },
       { title: "แจ้งเตือน LINE", url: "/admin/notifications", icon: Bell },
       { title: "รายงาน", url: "/admin/reports", icon: BarChart3 },
       { title: "ประวัติตรวจสลิป", url: "/admin/audit-logs", icon: History },

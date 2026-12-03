@@ -20,14 +20,7 @@ export function AdminShell({
         <AppSidebar role={role} counts={counts} />
         <main className="flex min-h-screen w-full flex-1 flex-col bg-muted/30">
           <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
-            <div className="flex items-center gap-3">
-              <SidebarTrigger className="-ml-1 text-foreground" />
-              <div className="hidden h-4 w-px bg-border sm:block" />
-              <div className="hidden min-w-0 sm:block">
-                <p className="truncate text-sm font-semibold text-foreground">ระบบจัดการหลังบ้าน</p>
-                <p className="truncate text-xs text-muted-foreground">จัดการคลาส การจอง และการชำระเงิน</p>
-              </div>
-            </div>
+            <SidebarTrigger className="-ml-1 text-foreground" />
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

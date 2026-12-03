@@ -13,7 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RoleBadge } from "@/components/admin-status-badge";
+import { RoleBadge, roleMap } from "@/components/admin-status-badge";
+
+const ROLES = ["CUSTOMER", "STAFF", "ADMIN"] as const satisfies readonly Role[];
+const ROLE_HINTS: Partial<Record<Role, string>> = { STAFF: " (เช็คชื่อเท่านั้น)" };
+const roleOptionLabel = (r: Role) => `${roleMap[r].label}${ROLE_HINTS[r] ?? ""}`;
 import { deleteUser, addUser, editUser } from "./actions";
 import { MoreHorizontal, Pencil, Trash2, Plus } from "lucide-react";
 import {
@@ -21,7 +25,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -86,9 +89,10 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
 
   const handleAdd = async () => {
     if (!name) return toast.error("กรุณากรอกชื่อ");
-    if (role !== "CUSTOMER" && (!username || !password)) return toast.error("กรุณากรอกชื่อผู้ใช้และรหัสผ่านสำหรับแอดมิน");
-    
-    const res = await addUser({ name, role, phone, username, password });
+    if (role !== "CUSTOMER" && (!username || !password)) return toast.error("กรุณากรอกชื่อผู้ใช้และรหัสผ่าน");
+
+    const isBackOffice = role !== "CUSTOMER";
+    const res = await addUser({ name, role, phone, ...(isBackOffice ? { username, password } : {}) });
     if (res.success) {
       toast.success("เพิ่มผู้ใช้สำเร็จ");
       setIsAddOpen(false);
@@ -139,25 +143,18 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
   return (
     <>
       <div className="flex flex-col gap-4 border-b border-[#ddd4c8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-[#3d3229]">รายชื่อทั้งหมด</h2>
-          <p className="mt-1 text-sm text-[#6a5d50]">
-            ค้นพบ {totalItems.toLocaleString("th-TH")} คน
-          </p>
-        </div>
+        <p className="text-sm text-[#6a5d50]">พบ {totalItems.toLocaleString("th-TH")} คน</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <SearchBar placeholder="ค้นหาชื่อ, เบอร์โทร..." />
-              <Select value={currentRole} onValueChange={(val) => val && handleRoleChange(val)}>
-            <SelectTrigger id="role-filter" className="w-full sm:w-36">
+          <SearchBar placeholder="ค้นหาชื่อ, เบอร์โทร, ชื่อผู้ใช้..." />
+          <Select value={currentRole} onValueChange={(val) => val && handleRoleChange(val)}>
+            <SelectTrigger id="role-filter" aria-label="กรองตามบทบาท" className="w-full sm:w-36">
               <SelectValue placeholder="ทุกบทบาท">
-                {{ "ALL": "ทั้งหมด", "ADMIN": "Admin", "STAFF": "Staff", "CUSTOMER": "User" }[currentRole] || "ทุกบทบาท"}
+                {currentRole === "ALL" ? "ทุกบทบาท" : roleMap[currentRole as Role]?.label ?? "ทุกบทบาท"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">ทั้งหมด</SelectItem>
-              <SelectItem value="ADMIN">Admin</SelectItem>
-              <SelectItem value="STAFF">Staff</SelectItem>
-              <SelectItem value="CUSTOMER">User</SelectItem>
+              <SelectItem value="ALL">ทุกบทบาท</SelectItem>
+              {ROLES.map((r) => <SelectItem key={r} value={r}>{roleMap[r].label}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button onClick={() => {
@@ -207,7 +204,6 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuGroup>
-                        <DropdownMenuLabel>การกระทำ</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => openEdit(user)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           แก้ไข
@@ -255,47 +251,49 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="username" className="text-right">
-                ชื่อผู้ใช้ (Login)
-              </Label>
-              <Input
-                id="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="เช่น Datewithsoul"
-                className="col-span-3"
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="password" className="text-right">
-                รหัสผ่าน
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="รหัสผ่านสำหรับเข้าสู่ระบบ"
-                className="col-span-3"
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="role" className="text-right">
                 บทบาท
               </Label>
               <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="เลือกบทบาท">
-                    {{ "ADMIN": "Admin", "STAFF": "Staff (เช็คชื่อ)", "CUSTOMER": "Customer" }[role]}
-                  </SelectValue>
+                <SelectTrigger id="role" className="col-span-3">
+                  <SelectValue placeholder="เลือกบทบาท">{roleOptionLabel(role)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="CUSTOMER">Customer</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                  <SelectItem value="STAFF">Staff (เช็คชื่อ)</SelectItem>
+                  {ROLES.map((r) => <SelectItem key={r} value={r}>{roleOptionLabel(r)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
+            {/* Customers sign in with LINE; only back-office roles need a login */}
+            {role !== "CUSTOMER" ? (
+              <>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="username" className="text-right">
+                    ชื่อผู้ใช้
+                  </Label>
+                  <Input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="ใช้เข้าสู่ระบบหลังบ้าน"
+                    autoComplete="off"
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="password" className="text-right">
+                    รหัสผ่าน
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    className="col-span-3"
+                  />
+                </div>
+              </>
+            ) : null}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddOpen(false)}>ยกเลิก</Button>
@@ -341,15 +339,11 @@ export function UsersClient({ initialUsers, totalItems, totalPages }: UsersClien
                 บทบาท
               </Label>
               <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="เลือกบทบาท">
-                    {{ "ADMIN": "Admin", "STAFF": "Staff (เช็คชื่อ)", "CUSTOMER": "Customer" }[role]}
-                  </SelectValue>
+                <SelectTrigger id="edit-role" className="col-span-3">
+                  <SelectValue placeholder="เลือกบทบาท">{roleOptionLabel(role)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="CUSTOMER">Customer</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                  <SelectItem value="STAFF">Staff (เช็คชื่อ)</SelectItem>
+                  {ROLES.map((r) => <SelectItem key={r} value={r}>{roleOptionLabel(r)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

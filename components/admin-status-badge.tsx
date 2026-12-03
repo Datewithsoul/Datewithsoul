@@ -25,7 +25,7 @@ const paymentMap = {
   REJECTED: { label: "ไม่ผ่าน", tone: "danger" },
 } as const;
 
-const roleMap = {
+export const roleMap = {
   ADMIN: { label: "ผู้ดูแลระบบ", tone: "neutral" },
   STAFF: { label: "สตาฟ", tone: "neutral" },
   CUSTOMER: { label: "ลูกค้า", tone: "outline" },

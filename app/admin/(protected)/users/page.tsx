@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma, Role } from "@/app/generated/prisma";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { UsersClient } from "./users-table";
 
@@ -7,19 +8,19 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const currentPage = Number(page) || 1;
   const pageSize = 20;
 
-  const where: any = {};
+  const where: Prisma.UserWhereInput = {};
   
   if (q) {
     where.OR = [
-      { name: { contains: q } },
+      { name: { contains: q, mode: "insensitive" } },
       { lineName: { contains: q, mode: "insensitive" } },
       { phone: { contains: q } },
-      { username: { contains: q } }
+      { email: { contains: q, mode: "insensitive" } } // admin usernames are stored as <username>@admin.local
     ];
   }
   
   if (role && role !== "ALL") {
-    where.role = role;
+    where.role = role as Role;
   }
 
   const [users, totalItems] = await Promise.all([
@@ -38,7 +39,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <AdminPageHeader
         title="ผู้ใช้งาน"
-        description="รายชื่อผู้ใช้ที่สมัครผ่านระบบ"
+        description="ลูกค้าที่เข้าสู่ระบบด้วย LINE และบัญชีแอดมิน/สตาฟ"
       />
 
       <section className="border border-[#ddd4c8] bg-white">

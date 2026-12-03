@@ -3,7 +3,7 @@ import { AdminCreateBookingForm } from "@/components/admin-create-booking-form";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export default async function CreateBookingPage() {
   const [classEvents, users] = await Promise.all([
@@ -29,11 +29,9 @@ export default async function CreateBookingPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="flex items-center gap-4">
-        <Link href="/admin/bookings">
-          <Button variant="outline" size="icon" className="h-9 w-9">
+        <Link href="/admin/bookings" className={buttonVariants({ variant: "outline", size: "icon", className: "h-9 w-9" })} aria-label="กลับไปรายการจอง">
             <ChevronLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+          </Link>
         <AdminPageHeader
           title="สร้างการจองใหม่"
           description="สำหรับแอดมินสร้างการจองแทนลูกค้า"

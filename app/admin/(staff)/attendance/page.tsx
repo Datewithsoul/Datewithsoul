@@ -2,14 +2,20 @@ import { prisma } from "@/lib/prisma";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { ATTENDEE_BOOKING_STATUSES } from "@/lib/booking-status";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ChevronDown, Users, CheckCircle2 } from "lucide-react";
 import { AttendanceToggle } from "./[id]/attendance-toggle";
-
+import { AdminCustomerName } from "@/components/admin-customer-name";
 import { SearchBar } from "@/components/search-bar";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import type { ClassEventStatus } from "@/app/generated/prisma";
 
 export const dynamic = "force-dynamic";
+
+const ROUND_STATUS_LABELS: Partial<Record<ClassEventStatus, string>> = {
+  COMPLETED: "จบแล้ว",
+  CANCELLED: "ยกเลิก",
+};
 
 export default async function AttendanceListPage({ searchParams }: { searchParams: Promise<{ q?: string, page?: string }> }) {
   const { q, page } = await searchParams;
@@ -17,7 +23,7 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
   const pageSize = 20;
 
   const where = q ? {
-    name: { contains: q }
+    name: { contains: q, mode: "insensitive" as const }
   } : {};
 
   const allClasses = await prisma.classEvent.findMany({
@@ -32,16 +38,10 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
     }
   });
 
-  // Group classes by name
-  const allGroupedClasses = allClasses.reduce((acc, c) => {
-    if (!acc[c.name]) {
-      acc[c.name] = [];
-    }
-    acc[c.name].push(c);
-    return acc;
-  }, {} as Record<string, typeof allClasses>);
-
-  const groupedArray = Object.entries(allGroupedClasses);
+  // Rounds sharing a name form one course, newest first
+  const groupedArray = [...new Set(allClasses.map((c) => c.name))].map(
+    (name) => [name, allClasses.filter((c) => c.name === name)] as const,
+  );
   const totalItems = groupedArray.length;
   const totalPages = Math.ceil(totalItems / pageSize);
   
@@ -52,7 +52,7 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <AdminPageHeader
           title="เช็คชื่อเข้าเรียน"
-          description={`มี ${totalItems.toLocaleString("th-TH")} คอร์ส เลือกรอบเรียนเพื่อดูรายชื่อผู้จองและบันทึกการมาเข้าเรียน`}
+          description="เปิดคอร์ส แล้วแตะปุ่มข้างชื่อเมื่อผู้เรียนมาถึง"
         />
         <SearchBar placeholder="ค้นหาชื่อคอร์ส..." />
       </div>
@@ -81,9 +81,7 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
                   <div className="pb-5 pt-2 px-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {events.map((c) => {
-                        // In this app, c.totalSeats is the REMAINING capacity. We need to add all bookings to get real total, 
-                        // but since we only have PAID bookings here, we'll estimate or just show the paid fraction.
-                        // Wait, let's just show {totalPaid} / {c.totalSeats + totalPaid}
+                        // totalSeats is the remaining count, so capacity = remaining + booked
                         const totalPaid = c.bookings.reduce((sum, b) => sum + b.seats, 0);
                         const totalAttended = c.bookings.filter(b => b.attended).reduce((sum, b) => sum + b.seats, 0);
                         const totalCapacity = c.totalSeats + totalPaid;
@@ -94,8 +92,8 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
                               <div className="text-[#3d3229] font-medium">
                         {c.date.toLocaleDateString("th-TH")}
                               </div>
-                              <span className={`px-2 py-0.5 text-[10px] rounded-full font-semibold shrink-0 ${c.status === "COMPLETED" ? "bg-gray-200 text-gray-700" : "bg-green-100 text-green-700"}`}>
-                                {c.status === "COMPLETED" ? "จบแล้ว" : c.status === "CANCELLED" ? "ยกเลิก" : "เปิดอยู่"}
+                              <span className={`px-2 py-0.5 text-xs rounded-full font-semibold shrink-0 ${c.status === "COMPLETED" ? "bg-gray-200 text-gray-700" : "bg-green-100 text-green-700"}`}>
+                                {ROUND_STATUS_LABELS[c.status] ?? "เปิดอยู่"}
                               </span>
                             </div>
                             
@@ -112,13 +110,11 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
                               <div className="mt-2 flex flex-col gap-2 border-t border-[#eee8e0] pt-3">
                                 {c.bookings.map(b => (
                                   <div key={b.id} className="flex items-center justify-between gap-2 text-sm bg-white p-2 rounded border border-[#eee8e0]">
-                                    <div className="flex flex-col truncate">
-                                      <span className="font-semibold text-[#3d3229] truncate">ชื่อ LINE: {b.user.lineName || b.user.name}</span>
-                                      <span className="text-xs text-[#6a5d50] truncate">ชื่อ-นามสกุล: {b.user.name}</span>
-                                      <span className="text-xs text-[#6a5d50] truncate">เบอร์โทร: {b.user.phone || "ยังไม่มีข้อมูล"}</span>
-                                      <span className="text-[10px] text-[#8a6d1f] font-medium mt-0.5">{b.seats} ที่นั่ง</span>
+                                    <div className="min-w-0">
+                                      <AdminCustomerName name={b.user.name} lineName={b.user.lineName} phone={b.user.phone} />
+                                      <span className="text-xs text-[#6a5d50]">{b.seats} ที่นั่ง</span>
                                     </div>
-                                    <div className="shrink-0 scale-75 origin-right">
+                                    <div className="shrink-0">
                                       <AttendanceToggle bookingId={b.id} initialStatus={b.attended} />
                                     </div>
                                   </div>
@@ -131,8 +127,8 @@ export default async function AttendanceListPage({ searchParams }: { searchParam
                             )}
 
                             <div className="mt-4 pt-2 flex gap-2">
-                              <Link href={`/admin/attendance/${c.id}`} className="flex-1">
-                                <Button variant="outline" size="sm" className="w-full text-xs">เปิดรายชื่อเพื่อเช็คชื่อ</Button>
+                              <Link href={`/admin/attendance/${c.id}`} className={buttonVariants({ variant: "outline", size: "sm", className: "flex-1" })}>
+                                เปิดรายชื่อเต็ม
                               </Link>
                             </div>
                           </div>

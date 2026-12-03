@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { AdminPageHeader, AdminPrimaryLink } from "@/components/admin-page-header";
 import { CancelClassButton } from "@/components/cancel-class-button";
 import { CloseClassButton } from "@/components/close-class-button";
@@ -18,6 +18,8 @@ import { PauseClassBookingButton } from "@/components/pause-class-booking-button
 import { HideClassButton } from "@/components/hide-class-button";
 import { ClassEventStatus } from "@/app/generated/prisma";
 import { cn } from "@/lib/utils";
+import { SearchBar } from "@/components/search-bar";
+import { DataTablePagination } from "@/components/data-table-pagination";
 
 const CLASS_STATUS_BADGES: Record<ClassEventStatus, { label: string; className: string }> = {
   PUBLISHED: { label: "เปิดรับจอง", className: "bg-green-100 text-green-800" },
@@ -36,8 +38,7 @@ function ClassStatusBadge({ status, className }: { status: ClassEventStatus; cla
   );
 }
 
-import { SearchBar } from "@/components/search-bar";
-import { DataTablePagination } from "@/components/data-table-pagination";
+const groupEditHref = (name: string) => `/admin/classes/group-edit/${encodeURIComponent(name)}`;
 
 export default async function AdminClasses({ searchParams }: { searchParams: Promise<{ q?: string, page?: string }> }) {
   const { q, page } = await searchParams;
@@ -47,7 +48,7 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
   // Deleted classes that had bookings are kept for history but not listed here
   const where = {
     deletedAt: null,
-    ...(q ? { name: { contains: q } } : {}),
+    ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
   };
 
   const allClasses = await prisma.classEvent.findMany({
@@ -55,11 +56,10 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
     orderBy: { date: "desc" },
   });
 
-  const allGroupedClasses = allClasses.reduce((acc: Record<string, typeof allClasses>, c) => {
-    if (!acc[c.name]) acc[c.name] = [];
-    acc[c.name].push(c);
-    return acc;
-  }, {});
+  // Rounds sharing a name form one class; Map keeps first-seen (newest date) order
+  const allGroupedClasses = new Map(
+    [...new Set(allClasses.map((c) => c.name))].map((name) => [name, allClasses.filter((c) => c.name === name)]),
+  );
 
   // Shown in the delete dialog: these bookings are kept when the class is deleted
   const bookingCounts = await prisma.booking.groupBy({
@@ -85,7 +85,9 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
   const visibleRoundsOf = (group: typeof allClasses) =>
     group.length - countRounds(group, ClassEventStatus.DRAFT) - countRounds(group, ClassEventStatus.CANCELLED);
 
-  const groupedArray = Object.values(allGroupedClasses);
+  const seatsLeftOf = (group: typeof allClasses) => group.reduce((sum, c) => sum + c.totalSeats, 0);
+
+  const groupedArray = [...allGroupedClasses.values()];
   const totalItems = groupedArray.length;
   const totalPages = Math.ceil(totalItems / pageSize);
 
@@ -95,7 +97,6 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <AdminPageHeader
         title="คอร์สเรียน"
-        description="สร้าง แก้ไข และลบคอร์สที่เปิดให้จอง"
         action={
           <AdminPrimaryLink href="/admin/classes/new">
             <Plus className="h-4 w-4" /> เพิ่มคอร์สเรียน
@@ -105,10 +106,7 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
 
       <section className="border border-[#ddd4c8] bg-white">
         <div className="border-b border-[#ddd4c8] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-base font-semibold text-[#3d3229]">รายการทั้งหมด</h2>
-            <p className="mt-1 text-sm text-[#6a5d50]">ค้นพบ {totalItems.toLocaleString("th-TH")} คอร์ส</p>
-          </div>
+          <p className="text-sm text-[#6a5d50]">พบ {totalItems.toLocaleString("th-TH")} คอร์ส</p>
           <SearchBar placeholder="ค้นหาชื่อคอร์ส..." />
         </div>
         <div className="hidden md:block overflow-x-auto">
@@ -132,20 +130,22 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
                   </TableCell>
                 </TableRow>
               ) : (
-                paginatedGroups.map((group: any) => {
+                paginatedGroups.map((group) => {
                   const firstClass = group[0];
                   return (
                   <TableRow key={firstClass.id} className="border-[#eee8e0]">
-                    <TableCell className="px-5 font-medium text-[#3d3229]">{firstClass.name}</TableCell>
+                    <TableCell className="px-5 font-medium text-[#3d3229]">
+                      <Link href={groupEditHref(firstClass.name)} className="hover:underline underline-offset-4">{firstClass.name}</Link>
+                    </TableCell>
                     <TableCell className="tabular-nums">
-                      {group.length === 1 ? firstClass.date.toLocaleDateString("th-TH") : `มี ${group.length} รอบ (ดูด้านใน)`}
+                      {group.length === 1 ? firstClass.date.toLocaleDateString("th-TH") : `${group.length} รอบ`}
                     </TableCell>
                     <TableCell className="tabular-nums">
                       {group.length === 1 ? `${firstClass.startTime} – ${firstClass.endTime}` : "-"}
                     </TableCell>
                     <TableCell className="tabular-nums">{firstClass.price.toLocaleString("th-TH")}</TableCell>
                     <TableCell className="tabular-nums">
-                      {group.reduce((acc: number, c: any) => acc + c.totalSeats, 0)}
+                      {seatsLeftOf(group)}
                     </TableCell>
                     <TableCell>
                       <ClassStatusBadge status={groupStatusOf(group)} />
@@ -162,8 +162,8 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
                           visibleRoundCount={visibleRoundsOf(group)}
                           hiddenRoundCount={countRounds(group, ClassEventStatus.DRAFT)}
                         />
-                        <Link href={`/admin/classes/group-edit/${encodeURIComponent(firstClass.name)}`}>
-                          <Button variant="outline" size="sm">แก้ไขกลุ่มนี้</Button>
+                        <Link href={groupEditHref(firstClass.name)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                          แก้ไข
                         </Link>
                         <DeleteClassGroupButton
                           className={firstClass.name}
@@ -186,12 +186,12 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
               ยังไม่มีคอร์สเรียน ใช้ปุ่มเพิ่มคอร์สเรียนเพื่อเปิดรอบแรก
             </div>
           ) : (
-            paginatedGroups.map((group: any) => {
+            paginatedGroups.map((group) => {
               const firstClass = group[0];
               return (
               <div key={firstClass.id} className="bg-white p-4 rounded-md border border-[#ddd4c8] shadow-sm flex flex-col gap-3">
                 <div className="flex justify-between items-start gap-2 border-b border-[#ddd4c8] pb-3">
-                  <div className="font-medium text-[#3d3229] text-base">{firstClass.name}</div>
+                  <Link href={groupEditHref(firstClass.name)} className="font-medium text-[#3d3229] text-base hover:underline underline-offset-4">{firstClass.name}</Link>
                   <ClassStatusBadge status={groupStatusOf(group)} className="shrink-0" />
                 </div>
                 
@@ -204,9 +204,7 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
 
                   <div className="text-[#6a5d50]">ที่นั่งว่างรวม:</div>
                   <div className="text-right">
-                    <span className="text-[#3d3229]">
-                      {group.reduce((acc: number, c: any) => acc + c.totalSeats, 0)}
-                    </span>
+                    <span className="text-[#3d3229]">{seatsLeftOf(group)}</span>
                   </div>
                 </div>
 
@@ -223,8 +221,8 @@ export default async function AdminClasses({ searchParams }: { searchParams: Pro
                     hiddenRoundCount={countRounds(group, ClassEventStatus.DRAFT)}
                     triggerClassName="flex-1 min-w-[45%]"
                   />
-                  <Link href={`/admin/classes/group-edit/${encodeURIComponent(firstClass.name)}`} className="flex-1 min-w-[30%]">
-                    <Button variant="outline" size="sm" className="w-full">แก้ไขกลุ่มนี้</Button>
+                  <Link href={groupEditHref(firstClass.name)} className={buttonVariants({ variant: "outline", size: "sm", className: "flex-1 min-w-[30%]" })}>
+                    แก้ไข
                   </Link>
                   <DeleteClassGroupButton
                     className={firstClass.name}

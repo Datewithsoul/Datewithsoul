@@ -242,18 +242,18 @@ export function TemplateEditor({ initialTemplates }: Props) {
   return (
     <div className="flex flex-col gap-7">
       {/* 1. DEDICATED TEST SENDING SANDBOX BOX */}
-      <div className="border-4 border-[#3d3229] bg-[#fbe7a1] rounded-2xl p-5 sm:p-6 shadow-[4px_4px_0_0_#3d3229]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-4 border-[#3d3229]">
+      <div className="border border-[#3d3229] bg-[#fbe7a1] rounded-md p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#3d3229]">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-[#e51d53] rounded-xl flex items-center justify-center shadow-[2px_2px_0_0_#3d3229] text-white shrink-0 border-2 border-[#3d3229]">
+            <div className="h-10 w-10 bg-[#e51d53] rounded-md flex items-center justify-center text-white shrink-0 border border-[#3d3229]">
               <SendHorizontal className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-black text-[#3d3229]">
+                <h2 className="text-base sm:text-lg font-semibold text-[#3d3229]">
                   กล่องทดสอบส่งข้อความ LINE OA (Test Messenger Box)
                 </h2>
-                <span className="bg-[#fbbf24] text-[#3d3229] text-[11px] font-black px-2 py-0.5 rounded-full shadow-[2px_2px_0_0_#3d3229] border-2 border-[#3d3229] inline-flex items-center gap-1">
+                <span className="bg-[#fbbf24] text-[#3d3229] text-[11px] font-semibold px-2 py-0.5 rounded-full border border-[#3d3229] inline-flex items-center gap-1">
                   <CheckCheck className="h-3 w-3" /> LIVE TEST
                 </span>
               </div>
@@ -269,17 +269,17 @@ export function TemplateEditor({ initialTemplates }: Props) {
           <div className="lg:col-span-7 flex flex-col gap-4">
             {/* Target Selector */}
             <div className="flex flex-col gap-2">
-              <Label className="text-xs font-black text-[#3d3229]">
+              <Label className="text-xs font-semibold text-[#3d3229]">
                 1. เลือกกลุ่มเป้าหมายผู้รับข้อความ:
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
                   type="button"
                   onClick={() => setTestTargetType("ADMIN")}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-black text-xs shadow-[2px_2px_0_0_#3d3229] ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-md border transition-all font-semibold text-xs ${
                     testTargetType === "ADMIN"
-                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                      : "border-[#3d3229] bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229]"
+                      : "border-[#3d3229] bg-white text-[#3d3229]"
                   }`}
                 >
                   <Shield className="h-4 w-4" />
@@ -289,10 +289,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
                 <button
                   type="button"
                   onClick={() => setTestTargetType("USER")}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-black text-xs shadow-[2px_2px_0_0_#3d3229] ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-md border transition-all font-semibold text-xs ${
                     testTargetType === "USER"
-                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                      : "border-[#3d3229] bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229]"
+                      : "border-[#3d3229] bg-white text-[#3d3229]"
                   }`}
                 >
                   <Users className="h-4 w-4" />
@@ -302,10 +302,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
                 <button
                   type="button"
                   onClick={() => setTestTargetType("ALL")}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-black text-xs shadow-[2px_2px_0_0_#3d3229] ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-md border transition-all font-semibold text-xs ${
                     testTargetType === "ALL"
-                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                      : "border-[#3d3229] bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                      ? "border-[#3d3229] bg-[#fbbf24] text-[#3d3229]"
+                      : "border-[#3d3229] bg-white text-[#3d3229]"
                   }`}
                 >
                   <Layers className="h-4 w-4" />
@@ -316,8 +316,8 @@ export function TemplateEditor({ initialTemplates }: Props) {
 
             {/* Target LINE ID input when USER or ALL is selected */}
             {(testTargetType === "USER" || testTargetType === "ALL") && (
-              <div className="flex flex-col gap-1.5 bg-white p-4 rounded-xl border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229]">
-                <Label htmlFor="targetLineId" className="text-xs font-black text-[#3d3229]">
+              <div className="flex flex-col gap-1.5 bg-white p-4 rounded-md border border-[#3d3229]">
+                <Label htmlFor="targetLineId" className="text-xs font-semibold text-[#3d3229]">
                   ระบุ LINE User ID ของผู้ใช้/ลูกค้า (ตัวอย่าง: U1234567890abcdef...):
                 </Label>
                 <Input
@@ -325,7 +325,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                   placeholder="ใส่ LINE User ID ของผู้ใช้ที่ต้องการรับข้อความ"
                   value={testTargetLineId}
                   onChange={(e) => setTestTargetLineId(e.target.value)}
-                  className="bg-[#faf8f5] border-2 border-[#3d3229] text-xs h-10 font-mono font-bold text-[#3d3229] focus-visible:ring-0 focus-visible:border-[#e51d53]"
+                  className="bg-[#faf8f5] border border-[#3d3229] text-xs h-10 font-mono font-bold text-[#3d3229] focus-visible:ring-0 focus-visible:border-[#e51d53]"
                 />
                 <span className="text-[11px] font-bold text-[#6a5d50]">
                   * บัญชีนี้จะต้องเคย Add Friend หรือส่งข้อความหา LINE Official Account ของร้านแล้ว
@@ -336,7 +336,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
             {/* Load from Template Selector */}
             <div className="flex flex-col gap-1.5 mt-2">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-black text-[#3d3229]">
+                <Label className="text-xs font-semibold text-[#3d3229]">
                   2. ข้อความที่ต้องการส่ง (หรือเลือกดึงจากเทมเพลตที่มี):
                 </Label>
                 <span className="text-xs font-bold text-[#6a5d50]">
@@ -348,7 +348,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                   value={selectedTemplateForTest}
                   onValueChange={(val) => val && handleSelectTemplateForTest(val)}
                 >
-                  <SelectTrigger className="w-full h-11 text-xs font-bold rounded-lg border-2 border-[#3d3229] bg-white px-3 text-[#3d3229] focus:outline-none focus:ring-0 shadow-[2px_2px_0_0_#3d3229] cursor-pointer hover:bg-stone-50">
+                  <SelectTrigger className="w-full h-11 text-xs font-bold rounded-lg border border-[#3d3229] bg-white px-3 text-[#3d3229] focus:outline-none focus:ring-0 cursor-pointer hover:bg-stone-50">
                     <SelectValue placeholder="-- เลือกโหลดข้อความจากเทมเพลต --">
                       {selectedTemplateForTest 
                         ? (() => {
@@ -387,7 +387,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                 value={testCustomMessage}
                 onChange={(e) => setTestCustomMessage(e.target.value)}
                 rows={4}
-                className="w-full rounded-xl border-2 border-[#3d3229] p-3 text-xs font-bold focus:outline-none focus:border-[#e51d53] bg-white text-[#3d3229] leading-relaxed resize-y shadow-[2px_2px_0_0_#3d3229]"
+                className="w-full rounded-md border border-[#3d3229] p-3 text-xs font-bold focus:outline-none focus:border-[#e51d53] bg-white text-[#3d3229] leading-relaxed resize-y"
                 placeholder="พิมพ์ข้อความทดสอบที่ต้องการส่ง..."
               />
             </div>
@@ -397,10 +397,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
               type="button"
               onClick={handleSendSandboxTest}
               disabled={isSendingSandboxTest || !testCustomMessage.trim()}
-              className={`w-full font-black text-xs sm:text-sm py-3 px-4 rounded-xl shadow-[4px_4px_0_0_#3d3229] flex items-center justify-center gap-2 transition-all border-2 border-[#3d3229] ${
+              className={`w-full font-semibold text-xs sm:text-sm py-3 px-4 rounded-md flex items-center justify-center gap-2 transition-all border border-[#3d3229] ${
                 isSendingSandboxTest || !testCustomMessage.trim()
-                  ? "bg-stone-300 text-stone-500 cursor-not-allowed shadow-[0_0_0_0_#3d3229] translate-y-1"
-                  : "bg-[#10b981] text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#3d3229] active:translate-y-1 active:shadow-[0_0_0_0_#3d3229] cursor-pointer"
+                  ? "bg-stone-300 text-stone-500 cursor-not-allowed"
+                  : "bg-[#10b981] text-[#3d3229] cursor-pointer"
               }`}
             >
               <Send className="h-4 w-4" />
@@ -431,12 +431,12 @@ export function TemplateEditor({ initialTemplates }: Props) {
             {/* Solid High-Contrast LINE Screen */}
             <div
               style={{ backgroundColor: "#627b9b" }}
-              className="p-4 sm:p-5 rounded-2xl shadow-md flex flex-col justify-between min-h-[240px] border border-slate-500"
+              className="p-4 sm:p-5 rounded-md shadow-md flex flex-col justify-between min-h-[240px] border border-slate-500"
             >
               {/* Header Bar */}
               <div
                 style={{ backgroundColor: "#0f172a" }}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl text-white text-xs font-bold mb-3 shadow-md border border-slate-700"
+                className="flex items-center gap-2.5 p-2.5 rounded-md text-white text-xs font-bold mb-3 shadow-md border border-slate-700"
               >
                 <div
                   style={{ backgroundColor: "#d97706" }}
@@ -462,7 +462,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
               <div className="flex items-start gap-2 max-w-[95%] my-auto">
                 <div
                   style={{ backgroundColor: "#ffffff", color: "#0f172a" }}
-                  className="p-3.5 rounded-2xl rounded-tl-xs text-xs leading-relaxed shadow-lg whitespace-pre-wrap font-sans break-words w-full border border-slate-300"
+                  className="p-3.5 rounded-md rounded-tl-xs text-xs leading-relaxed shadow-lg whitespace-pre-wrap font-sans break-words w-full border border-slate-300"
                 >
                   <span
                     style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
@@ -488,22 +488,22 @@ export function TemplateEditor({ initialTemplates }: Props) {
       </div>
 
       {/* 2. CATEGORY TABS & SEARCH BAR (แยกข้อความ USER vs ADMIN) */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-4 border-[#3d3229] pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#3d3229] pb-4">
         {/* Distinct Category Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory("CUSTOMER")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-black rounded-lg transition-all border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229] ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all border border-[#3d3229] ${
               selectedCategory === "CUSTOMER"
-                ? "bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                : "bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                ? "bg-[#fbbf24] text-[#3d3229]"
+                : "bg-white text-[#3d3229]"
             }`}
           >
             <Users className="h-4 w-4" />
             <span>ลูกค้า (User)</span>
             <span
-              className={`text-[11px] py-0 px-2 rounded-full font-mono font-black border-2 border-[#3d3229] ${
+              className={`text-[11px] py-0 px-2 rounded-full font-mono font-semibold border border-[#3d3229] ${
                 selectedCategory === "CUSTOMER" ? "bg-white" : "bg-[#fbe7a1]"
               }`}
             >
@@ -514,16 +514,16 @@ export function TemplateEditor({ initialTemplates }: Props) {
           <button
             type="button"
             onClick={() => setSelectedCategory("ADMIN")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-black rounded-lg transition-all border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229] ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all border border-[#3d3229] ${
               selectedCategory === "ADMIN"
-                ? "bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                : "bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                ? "bg-[#fbbf24] text-[#3d3229]"
+                : "bg-white text-[#3d3229]"
             }`}
           >
             <Shield className="h-4 w-4" />
             <span>แอดมิน (Admin)</span>
             <span
-              className={`text-[11px] py-0 px-2 rounded-full font-mono font-black border-2 border-[#3d3229] ${
+              className={`text-[11px] py-0 px-2 rounded-full font-mono font-semibold border border-[#3d3229] ${
                 selectedCategory === "ADMIN" ? "bg-white" : "bg-[#fbe7a1]"
               }`}
             >
@@ -534,10 +534,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-black rounded-lg transition-all border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229] ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all border border-[#3d3229] ${
               selectedCategory === "ALL"
-                ? "bg-[#fbbf24] text-[#3d3229] translate-y-0.5 shadow-[0_0_0_0_#3d3229]"
-                : "bg-white text-[#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229]"
+                ? "bg-[#fbbf24] text-[#3d3229]"
+                : "bg-white text-[#3d3229]"
             }`}
           >
             <Layers className="h-4 w-4" />
@@ -552,7 +552,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
             placeholder="ค้นหาชื่อ หรือ Key เทมเพลต..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white border-2 border-[#3d3229] text-xs h-10 rounded-xl text-[#3d3229] font-bold shadow-[2px_2px_0_0_#3d3229] focus-visible:ring-0 focus-visible:border-[#e51d53]"
+            className="pl-9 bg-white border border-[#3d3229] text-xs h-10 rounded-md text-[#3d3229] font-bold focus-visible:ring-0 focus-visible:border-[#e51d53]"
           />
         </div>
       </div>
@@ -560,7 +560,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
       {/* 3. TEMPLATE ACCORDION LIST */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between px-1">
-          <div className="text-xs font-black text-[#3d3229] uppercase tracking-wider flex items-center gap-2">
+          <div className="text-xs font-semibold text-[#3d3229] uppercase tracking-wider flex items-center gap-2">
             <span>
               {selectedCategory === "CUSTOMER"
                 ? "👤 รายการข้อความสำหรับลูกค้า (Customer Templates)"
@@ -578,7 +578,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
         </div>
 
         {filteredTemplates.length === 0 ? (
-          <div className="p-12 text-center text-sm font-black text-[#6a5d50] bg-white border-4 border-[#3d3229] rounded-2xl shadow-[4px_4px_0_0_#3d3229]">
+          <div className="p-12 text-center text-sm font-semibold text-[#6a5d50] bg-white border border-[#3d3229] rounded-md">
             ไม่พบเทมเพลตที่ตรงกับคำค้นหา
           </div>
         ) : (
@@ -601,52 +601,52 @@ export function TemplateEditor({ initialTemplates }: Props) {
             return (
               <div
                 key={item.key}
-                className={`border-4 rounded-2xl bg-white transition-all overflow-hidden ${
+                className={`border rounded-md bg-white transition-all overflow-hidden ${
                   isExpanded
-                    ? "border-[#3d3229] shadow-[6px_6px_0_0_#3d3229]"
-                    : "border-[#3d3229] shadow-[4px_4px_0_0_#3d3229] hover:shadow-[6px_6px_0_0_#3d3229] hover:-translate-y-0.5 cursor-pointer"
+                    ? "border-[#3d3229]"
+                    : "border-[#3d3229] cursor-pointer"
                 }`}
               >
                 {/* Accordion Header */}
                 <div
                   onClick={() => toggleExpand(item.key)}
                   className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fbe7a1] transition-colors ${
-                    isExpanded ? "border-b-4 border-[#3d3229]" : ""
+                    isExpanded ? "border-b border-[#3d3229]" : ""
                   }`}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
                       {/* Category Tag */}
                       {item.category === "CUSTOMER" ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-black border-2 border-[#3d3229] bg-[#d1fae5] text-emerald-800 shadow-[2px_2px_0_0_#3d3229]">
+                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-[#3d3229] bg-[#d1fae5] text-emerald-800">
                           <Users className="h-3 w-3" /> ฝั่งลูกค้า
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-black border-2 border-[#3d3229] bg-[#fef3c7] text-[#92400e] shadow-[2px_2px_0_0_#3d3229]">
+                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-[#3d3229] bg-[#fef3c7] text-[#92400e]">
                           <Shield className="h-3 w-3" /> ฝั่งแอดมิน
                         </span>
                       )}
 
-                      <h3 className="text-base font-black text-[#3d3229]">
+                      <h3 className="text-base font-semibold text-[#3d3229]">
                         {item.title}
                       </h3>
 
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border-2 border-[#3d3229] bg-white text-[#3d3229] font-black shadow-[2px_2px_0_0_#3d3229]">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-[#3d3229] bg-white text-[#3d3229] font-semibold">
                         {item.key}
                       </span>
 
                       {isCustomizedFromDefault ? (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full font-black border-2 border-[#3d3229] bg-[#dbeafe] text-[#1e40af] shadow-[2px_2px_0_0_#3d3229]">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-[#3d3229] bg-[#dbeafe] text-[#1e40af]">
                           ปรับแต่งแล้ว
                         </span>
                       ) : (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full font-black border-2 border-[#3d3229] bg-white text-[#3d3229] shadow-[2px_2px_0_0_#3d3229]">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-[#3d3229] bg-white text-[#3d3229]">
                           ค่าเริ่มต้น
                         </span>
                       )}
 
                       {isModifiedFromSaved && (
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-black border-2 border-[#3d3229] bg-[#ffedd5] text-[#9a3412] animate-bounce shadow-[2px_2px_0_0_#3d3229]">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-[#3d3229] bg-[#ffedd5] text-[#9a3412]">
                           มีการแก้ไขที่ยังไม่บันทึก
                         </span>
                       )}
@@ -660,11 +660,11 @@ export function TemplateEditor({ initialTemplates }: Props) {
                   {/* Right side status and toggle */}
                   <div className="flex items-center gap-3 shrink-0" onClick={(e) => e.stopPropagation()}>
                     {currentEnabled ? (
-                      <span className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-xl font-black border-2 border-[#3d3229] bg-[#d1fae5] text-emerald-800 shadow-[2px_2px_0_0_#3d3229]">
+                      <span className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-md font-semibold border border-[#3d3229] bg-[#d1fae5] text-emerald-800">
                         <CheckCircle2 className="h-3.5 w-3.5" /> เปิดส่งข้อความ
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-xl font-black border-2 border-[#3d3229] bg-stone-200 text-stone-600 shadow-[2px_2px_0_0_#3d3229]">
+                      <span className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-md font-semibold border border-[#3d3229] bg-stone-200 text-stone-600">
                         ปิดส่งข้อความ
                       </span>
                     )}
@@ -672,7 +672,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                     <button
                       type="button"
                       onClick={() => toggleExpand(item.key)}
-                      className={`border-2 px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 shadow-[2px_2px_0_0_#3d3229] transition-all cursor-pointer ${
+                      className={`border px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer ${
                         isExpanded
                           ? "border-[#3d3229] bg-[#3d3229] text-white hover:bg-[#2b231d]"
                           : "border-[#3d3229] bg-white text-[#3d3229] hover:bg-stone-100"
@@ -698,7 +698,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                     <span className="truncate">
                       💬 <span className="font-sans font-bold text-[#3d3229]">{currentContent}</span>
                     </span>
-                    <span className="text-xs text-[#e51d53] font-sans shrink-0 font-black">
+                    <span className="text-xs text-[#e51d53] font-sans shrink-0 font-semibold">
                       คลิกเพื่อแก้ไข ✏️
                     </span>
                   </div>
@@ -708,17 +708,17 @@ export function TemplateEditor({ initialTemplates }: Props) {
                 {isExpanded && (
                   <div className="p-5 sm:p-6 bg-white flex flex-col gap-6">
                     {/* Top Switch Row */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#fbe7a1] rounded-xl border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#fbe7a1] rounded-md border border-[#3d3229]">
                       <div className="flex items-center gap-2">
                         <Sliders className="h-4 w-4 text-[#e51d53]" />
-                        <span className="text-xs font-black text-[#3d3229]">
+                        <span className="text-xs font-semibold text-[#3d3229]">
                           การตั้งค่าเปิด/ปิดการส่งข้อความนี้:
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Label
                           htmlFor={`toggle-${item.key}`}
-                          className="text-xs font-black text-[#3d3229] cursor-pointer"
+                          className="text-xs font-semibold text-[#3d3229] cursor-pointer"
                         >
                           {currentEnabled ? "สถานะ: เปิดส่งข้อความอัตโนมัติ" : "สถานะ: ปิดส่งข้อความอัตโนมัติ"}
                         </Label>
@@ -732,7 +732,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                               [item.key]: e.target.checked,
                             }))
                           }
-                          className="h-5 w-5 accent-[#e51d53] rounded cursor-pointer border-2 border-[#3d3229]"
+                          className="h-5 w-5 accent-[#e51d53] rounded cursor-pointer border border-[#3d3229]"
                         />
                       </div>
                     </div>
@@ -742,8 +742,8 @@ export function TemplateEditor({ initialTemplates }: Props) {
                       {/* Left: Input Textarea & Variables (7 cols) */}
                       <div className="lg:col-span-7 flex flex-col gap-4">
                         {/* Variables Helper */}
-                        <div className="p-3.5 bg-[#fbe7a1] rounded-xl border-2 border-[#3d3229] shadow-[2px_2px_0_0_#3d3229]">
-                          <div className="flex items-center gap-1.5 text-xs font-black text-[#3d3229] mb-2">
+                        <div className="p-3.5 bg-[#fbe7a1] rounded-md border border-[#3d3229]">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#3d3229] mb-2">
                             <Sparkles className="h-3.5 w-3.5 text-[#e51d53]" />
                             <span>ตัวแปรที่สามารถแทรกลงในข้อความได้ (คลิกเพื่อแทรก):</span>
                           </div>
@@ -753,10 +753,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
                                 key={v.name}
                                 type="button"
                                 onClick={() => handleInsertVariable(item.key, v.name)}
-                                className="inline-flex items-center gap-1 text-xs bg-white border-2 border-[#3d3229] hover:bg-[#faf8f5] text-[#3d3229] px-2.5 py-1 rounded-lg transition-all font-mono shadow-[2px_2px_0_0_#3d3229] hover:translate-y-0.5 hover:shadow-[0_0_0_0_#3d3229] cursor-pointer font-black"
+                                className="inline-flex items-center gap-1 text-xs bg-white border border-[#3d3229] hover:bg-[#faf8f5] text-[#3d3229] px-2.5 py-1 rounded-lg transition-all font-mono cursor-pointer font-semibold"
                                 title={`ตัวอย่างค่าจริง: ${v.example}`}
                               >
-                                <span className="text-[#e51d53] font-black">+</span>
+                                <span className="text-[#e51d53] font-semibold">+</span>
                                 <span>{`{{${v.name}}}`}</span>
                                 <span className="text-[10px] text-[#6a5d50] font-sans font-bold ml-0.5">
                                   ({v.label})
@@ -771,7 +771,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                           <div className="flex items-center justify-between">
                             <Label
                               htmlFor={`content-${item.key}`}
-                              className="text-xs font-black text-[#3d3229]"
+                              className="text-xs font-semibold text-[#3d3229]"
                             >
                               เนื้อหาข้อความ LINE (แก้ไขข้อความได้ตามต้องการ):
                             </Label>
@@ -792,7 +792,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                               }))
                             }
                             rows={6}
-                            className="w-full rounded-xl border-2 border-[#3d3229] p-3 text-sm font-sans focus:outline-none focus:border-[#e51d53] bg-white text-[#3d3229] leading-relaxed resize-y shadow-[2px_2px_0_0_#3d3229] font-bold"
+                            className="w-full rounded-md border border-[#3d3229] p-3 text-sm font-sans focus:outline-none focus:border-[#e51d53] bg-white text-[#3d3229] leading-relaxed resize-y font-bold"
                             placeholder="พิมพ์ข้อความที่ต้องการส่ง..."
                           />
                         </div>
@@ -801,28 +801,28 @@ export function TemplateEditor({ initialTemplates }: Props) {
                       {/* Right: Live LINE Chat Bubble Preview (5 cols) */}
                       <div className="lg:col-span-5 flex flex-col gap-2">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-black text-[#3d3229] flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-[#3d3229] flex items-center gap-1.5">
                             <Smartphone className="h-4 w-4 text-[#10b981]" />
                             ตัวอย่างจำลองบนหน้าจอ LINE
                           </span>
-                          <span className="text-[11px] text-[#6a5d50] font-black font-mono">Live Preview</span>
+                          <span className="text-[11px] text-[#6a5d50] font-semibold font-mono">Live Preview</span>
                         </div>
 
                         {/* Solid High-Contrast LINE Screen */}
                         <div
-                          className="p-4 sm:p-5 rounded-2xl shadow-[4px_4px_0_0_#3d3229] flex flex-col justify-between min-h-[220px] border-4 border-[#3d3229] bg-[#7dd3fc]"
+                          className="p-4 sm:p-5 rounded-md flex flex-col justify-between min-h-[220px] border border-[#3d3229] bg-[#7dd3fc]"
                         >
                           {/* Header Bar */}
                           <div
-                            className="flex items-center gap-2.5 p-2.5 rounded-xl text-white text-xs font-black mb-3 shadow-[2px_2px_0_0_#3d3229] border-2 border-[#3d3229] bg-[#3d3229]"
+                            className="flex items-center gap-2.5 p-2.5 rounded-md text-white text-xs font-semibold mb-3 border border-[#3d3229] bg-[#3d3229]"
                           >
                             <div
-                              className="h-7 w-7 rounded-full text-[#3d3229] flex items-center justify-center text-[10px] shrink-0 font-black border-2 border-[#3d3229] bg-[#fbbf24]"
+                              className="h-7 w-7 rounded-full text-[#3d3229] flex items-center justify-center text-[10px] shrink-0 font-semibold border border-[#3d3229] bg-[#fbbf24]"
                             >
                               DS
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-white font-black text-xs tracking-wide">
+                              <p className="truncate text-white font-semibold text-xs tracking-wide">
                                 Date with Soul Love
                               </p>
                               <p className="text-[10px] text-[#fbe7a1] font-bold">
@@ -836,7 +836,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                           {/* Chat Bubble */}
                           <div className="flex items-start gap-2 max-w-[95%] my-auto">
                             <div
-                              className="p-3.5 rounded-2xl rounded-tl-sm text-xs leading-relaxed shadow-[2px_2px_0_0_#3d3229] whitespace-pre-wrap font-sans break-words w-full border-2 border-[#3d3229] bg-white text-[#3d3229]"
+                              className="p-3.5 rounded-md rounded-tl-sm text-xs leading-relaxed whitespace-pre-wrap font-sans break-words w-full border border-[#3d3229] bg-white text-[#3d3229]"
                             >
                               <span className="font-bold text-xs leading-relaxed">
                                 {renderedPreview || (
@@ -847,7 +847,7 @@ export function TemplateEditor({ initialTemplates }: Props) {
                           </div>
 
                           {/* Time Stamp */}
-                          <div className="text-[11px] text-[#3d3229] font-black mt-3 text-right">
+                          <div className="text-[11px] text-[#3d3229] font-semibold mt-3 text-right">
                             วันนี้ 10:00 น.
                           </div>
                         </div>
@@ -855,15 +855,15 @@ export function TemplateEditor({ initialTemplates }: Props) {
                     </div>
 
                     {/* Bottom Action Buttons */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-5 mt-2 border-t-2 border-[#3d3229]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-5 mt-2 border-t border-[#3d3229]">
                       <button
                         type="button"
                         onClick={() => handleReset(item)}
                         disabled={isResetting || !isCustomizedFromDefault}
-                        className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all border-2 ${
+                        className={`px-4 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all border ${
                           !isCustomizedFromDefault
                             ? "bg-stone-200 text-stone-500 border-stone-300 cursor-not-allowed"
-                            : "bg-white text-[#3d3229] border-[#3d3229] shadow-[2px_2px_0_0_#3d3229] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#3d3229] cursor-pointer"
+                            : "bg-white text-[#3d3229] border-[#3d3229] cursor-pointer"
                         }`}
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -875,10 +875,10 @@ export function TemplateEditor({ initialTemplates }: Props) {
                           type="button"
                           onClick={() => handleSave(item)}
                           disabled={isSaving}
-                          className={`font-black text-xs px-6 py-2.5 rounded-xl flex items-center gap-2 transition-all border-2 border-[#3d3229] ${
+                          className={`font-semibold text-xs px-6 py-2.5 rounded-md flex items-center gap-2 transition-all border border-[#3d3229] ${
                             isSaving
-                              ? "bg-stone-500 text-white shadow-[0_0_0_0_#3d3229] translate-y-1"
-                              : "bg-[#e51d53] text-white shadow-[4px_4px_0_0_#3d3229] hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#3d3229] active:translate-y-1 active:shadow-[0_0_0_0_#3d3229]"
+                              ? "bg-stone-500 text-white"
+                              : "bg-[#e51d53] text-white"
                           }`}
                         >
                           <Save className="h-4 w-4" />

@@ -85,7 +85,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <AdminPageHeader
         title="คำขอจากลูกค้า"
-        description="อนุมัติหรือปฏิเสธคำขอเปลี่ยนรอบเรียนและคำขอยกเลิก แล้วบันทึกการคืนเงิน"
+        description="คำขอที่รอดำเนินการ เก่าสุดอยู่บนสุด"
       />
       <div className="sm:w-72">
         <SearchBar placeholder="ค้นหาชื่อ, เบอร์โทร, เหตุผล..." />
@@ -121,7 +121,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
 
       {requests.length === 0 ? (
         <div className="border border-[#ddd4c8] bg-white p-12 text-center shadow-sm">
-          <h2 className="text-base font-semibold text-[#3d3229]">ไม่มีคำขอใหม่</h2>
+          <h2 className="text-base font-semibold text-[#3d3229]">{q ? "ไม่พบคำขอที่ตรงกับคำค้นหา" : "ไม่มีคำขอใหม่"}</h2>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -129,20 +129,17 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
             const badge = REQUEST_TYPE_BADGES[req.type];
             return (
               <div key={req.id} className="border border-[#ddd4c8] bg-white p-5 shadow-sm">
-                <div className="mb-4 flex items-start justify-between gap-3">
-                  <div>
-                    <span className={`inline-block border px-2 py-0.5 text-xs font-semibold ${badge.className}`}>
-                      {badge.label}
-                    </span>
-                    <AdminCustomerName
-                      className="mt-2"
-                      name={req.user.name}
-                      lineName={req.user.lineName}
-                      phone={req.user.phone}
-                    />
-                    <p className="text-xs text-[#6a5d50]">ส่งคำขอเมื่อ: {format(req.createdAt, "dd/MM/yyyy HH:mm")}</p>
-                  </div>
-                  <span className="border border-[#FF9800] bg-[#FFF4E5] px-3 py-1 text-xs font-bold text-[#E65100]">รอตรวจสอบ</span>
+                <div className="mb-4">
+                  <span className={`inline-block border px-2 py-0.5 text-xs font-semibold ${badge.className}`}>
+                    {badge.label}
+                  </span>
+                  <AdminCustomerName
+                    className="mt-2"
+                    name={req.user.name}
+                    lineName={req.user.lineName}
+                    phone={req.user.phone}
+                  />
+                  <p className="text-xs text-[#6a5d50]">ส่งคำขอเมื่อ {format(req.createdAt, "dd/MM/yyyy HH:mm")}</p>
                 </div>
 
                 <div className="mb-4 space-y-1 border border-[#eee8e0] bg-[#fbfaf8] p-4 text-sm text-[#3d3229]">

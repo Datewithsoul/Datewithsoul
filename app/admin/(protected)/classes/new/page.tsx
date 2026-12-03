@@ -2,7 +2,7 @@ import { createClass } from "./actions";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import MediaUploader from "@/components/media-uploader";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import ScheduleRepeater from "./schedule-repeater";
@@ -13,11 +13,9 @@ export default function NewClassPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="flex items-start gap-3">
-        <Link href="/admin/classes">
-          <Button variant="outline" size="icon" aria-label="กลับไปรายการคอร์ส">
+        <Link href="/admin/classes" className={buttonVariants({ variant: "outline", size: "icon" })} aria-label="กลับไปรายการคอร์ส">
             <ArrowLeft size={16} />
-          </Button>
-        </Link>
+          </Link>
         <AdminPageHeader
           className="flex-1"
           title="เพิ่มคอร์สเรียน"
