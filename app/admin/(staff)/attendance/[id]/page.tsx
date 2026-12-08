@@ -51,7 +51,7 @@ export default async function AttendancePage(props: { params: Promise<{ id: stri
             download
             className="inline-flex h-9 items-center gap-2 rounded-md border border-[#ddd4c8] bg-white px-3.5 text-sm font-medium text-[#3d3229] transition-colors hover:bg-[#f7f4ef]"
           >
-            <Download className="h-4 w-4" aria-hidden="true" /> รายชื่อ CSV
+            <Download className="h-4 w-4" aria-hidden="true" /> รายชื่อ Excel
           </a>
           {isAdmin && <SendReminderButton classEventId={classEvent.id} totalSeats={totalPaidSeats} />}
         </div>

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/require-admin";
 import { ATTENDEE_BOOKING_STATUSES } from "@/lib/booking-status";
-import { adminCheckFailure, csvResponse, toCsv } from "@/lib/csv";
+import { adminCheckFailure, xlsxResponse } from "@/lib/xlsx";
 
 export const dynamic = "force-dynamic";
 
@@ -39,5 +39,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   ]);
 
   const date = classEvent.date.toISOString().slice(0, "yyyy-mm-dd".length);
-  return csvResponse(`attendance-${date}-${classEvent.startTime.replace(":", "")}.csv`, toCsv(HEADER, rows));
+  return xlsxResponse(`attendance-${date}-${classEvent.startTime.replace(":", "")}.xlsx`, HEADER, rows);
 }

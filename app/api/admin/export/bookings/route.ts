@@ -3,7 +3,7 @@ import { checkAdmin } from "@/lib/require-admin";
 import { buildAdminBookingWhere } from "@/lib/admin-booking-filters";
 import { BOOKING_STATUS_LABELS, PAYMENT_STATUS_LABELS, isBookingStatus } from "@/lib/booking-status";
 import { paidAmountForBooking } from "@/lib/revenue";
-import { adminCheckFailure, csvResponse, toCsv } from "@/lib/csv";
+import { adminCheckFailure, xlsxResponse } from "@/lib/xlsx";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +23,19 @@ const HEADER = [
   "จองเมื่อ",
 ];
 
-// Same filters as /admin/bookings (q, status), without pagination
+// Same filters as /admin/bookings (q, status, from, to), without pagination
 export async function GET(request: Request) {
   const auth = await checkAdmin();
   if (!auth.ok) return adminCheckFailure(auth.reason);
 
   const params = new URL(request.url).searchParams;
   const bookings = await prisma.booking.findMany({
-    where: buildAdminBookingWhere({ q: params.get("q"), status: params.get("status") }),
+    where: buildAdminBookingWhere({
+      q: params.get("q"),
+      status: params.get("status"),
+      from: params.get("from"),
+      to: params.get("to"),
+    }),
     include: {
       user: true,
       classEvent: true,
@@ -60,5 +65,5 @@ export async function GET(request: Request) {
   });
 
   const today = new Date().toISOString().slice(0, "yyyy-mm-dd".length);
-  return csvResponse(`bookings-${today}.csv`, toCsv(HEADER, rows));
+  return xlsxResponse(`bookings-${today}.xlsx`, HEADER, rows);
 }

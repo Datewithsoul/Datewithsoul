@@ -41,7 +41,7 @@ export function ClassCard({ c }: { c: ClassCardData }) {
   const sameDay = !c.endDate || c.endDate.getTime() === c.date.getTime();
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-lux-line bg-white transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-lux-gold-soft hover:shadow-[0_24px_48px_-24px_oklch(0.35_0.065_55/0.35)]">
+    <article className={cn(avail.tone === "urgent" ? "border-2 border-brand-red" : "border border-lux-line hover:border-lux-gold-soft", "group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-24px_oklch(0.35_0.065_55/0.35)]")}>
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-lux-cream">
         {c.media.length > 0 ? (
@@ -63,15 +63,27 @@ export function ClassCard({ c }: { c: ClassCardData }) {
             avail.tone === "closed" && "bg-white/85 text-lux-muted"
           )}
         >
-          <span className="relative flex h-1.5 w-1.5">
-            {avail.tone !== "closed" && (
-              <span className={cn("absolute inline-flex h-full w-full rounded-full animate-status-ping", avail.tone === "urgent" ? "bg-white" : "bg-[#22a35a]")} />
-            )}
-            <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", avail.tone === "urgent" ? "bg-white" : avail.tone === "open" ? "bg-[#22a35a]" : "bg-lux-muted")} />
-          </span>
+          {avail.tone === "urgent" ? (
+            <span className="animate-flame text-sm leading-none" aria-hidden="true">🔥</span>
+          ) : (
+            <span className="relative flex h-1.5 w-1.5">
+              {avail.tone === "open" && (
+                <span className="absolute inline-flex h-full w-full rounded-full animate-status-ping bg-[#22a35a]" />
+              )}
+              <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", avail.tone === "open" ? "bg-[#22a35a]" : "bg-lux-muted")} />
+            </span>
+          )}
           {avail.label}
         </span>
       </div>
+
+      {avail.tone === "urgent" && (
+        <Link href={`/classes/${c.id}`} className="flex items-center justify-center gap-2 bg-brand-red px-4 py-2.5 text-sm font-bold text-white">
+          <span className="animate-flame text-base leading-none" aria-hidden="true">🔥</span>
+          ใกล้เต็มแล้ว! รีบจองเลย
+          <span className="rounded-full bg-white px-2 py-0.5 text-xs text-brand-red">เหลือ {c.totalSeats} ที่</span>
+        </Link>
+      )}
 
       {/* Body */}
       <Link href={`/classes/${c.id}`} className="flex flex-1 flex-col p-5 sm:p-6">

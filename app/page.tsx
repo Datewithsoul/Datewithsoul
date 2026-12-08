@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Search, Heart, LogOut, User as UserIcon, Calendar, Inbox } from "lucide-react";
+import { ClassCard } from "@/components/site/class-card";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/utils/supabase/server";
 import { BookingStatus } from "@/app/generated/prisma";
@@ -39,124 +40,18 @@ const siteJsonLd = {
 function ClassCarousel({ classes }: { classes: any[] }) {
   if (!classes || classes.length === 0) return null;
 
-  // Group classes by name
-  const groupedMap = new Map<string, any>();
-  for (const c of classes) {
-    if (!groupedMap.has(c.name)) {
-      const booked = c.bookings.reduce((sum: number, b: any) => sum + b.seats, 0);
-      groupedMap.set(c.name, {
-        ...c,
-        allSchedules: [c],
-        totalBookedSeats: booked,
-        totalMaxSeats: c.totalSeats + booked,
-        anyAvailable: c.totalSeats > 0,
-        anyCompleted: c.status === "COMPLETED" || c.status === "PAUSED"
-      });
-    } else {
-      const existing = groupedMap.get(c.name);
-      existing.allSchedules.push(c);
-      const booked = c.bookings.reduce((sum: number, b: any) => sum + b.seats, 0);
-      existing.totalBookedSeats += booked;
-      existing.totalMaxSeats += (c.totalSeats + booked);
-      if (c.totalSeats > 0) existing.anyAvailable = true;
-      if (c.status !== "COMPLETED" && c.status !== "PAUSED") existing.anyCompleted = false;
-    }
-  }
-
-  const groupedClasses = Array.from(groupedMap.values());
+  // One card per class name, same as /classes (the detail page lets people pick the round)
+  const seenNames = new Set<string>();
+  const uniqueClasses = classes.filter((c) => !seenNames.has(c.name) && seenNames.add(c.name));
 
   return (
     <Carousel opts={{ align: "start" }} className="w-full">
       <CarouselContent className="-ml-4">
-        {groupedClasses.map((c) => {
-          // Format combined dates
-          const dateStrs = Array.from(new Set(c.allSchedules.map((sch: any) => {
-            const d = new Date(sch.date);
-            let str = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-            if (sch.endDate && new Date(sch.endDate).getTime() !== d.getTime()) {
-              const ed = new Date(sch.endDate);
-              str += `-${ed.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`;
-            }
-            return str;
-          })));
-
-          // Format combined times
-          const timeStrs = Array.from(new Set(c.allSchedules.map((sch: any) => `${sch.startTime}-${sch.endTime}`)));
-
-          return (
-            <CarouselItem key={c.id} className="pl-4 basis-[60%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
-              <Link href={`/classes/${c.id}`} className="block h-full">
-                <div className="group bg-white rounded-2xl overflow-hidden flex flex-col h-full shadow-sm border border-gray-100 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl">
-                  <div className="relative aspect-video overflow-hidden bg-gray-100">
-                    {c.media && c.media.length > 0 ? (
-                      <img src={c.media[0].url} alt={c.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400 font-medium text-xs">
-                        ไม่มีรูปภาพ
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col flex-1 p-4">
-                    <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-                      {c.anyCompleted ? (
-                        <span className="bg-gray-100 text-gray-600 text-[9px] font-semibold px-2 py-0.5 rounded-full border border-gray-200">
-                          ปิดรับสมัคร
-                        </span>
-                      ) : c.anyAvailable ? (
-                        <span className="bg-green-50 text-green-700 text-[9px] font-semibold px-2 py-0.5 rounded-full border border-green-200">
-                          เปิดรับสมัคร
-                        </span>
-                      ) : (
-                        <span className="bg-gray-100 text-gray-600 text-[9px] font-semibold px-2 py-0.5 rounded-full border border-gray-200">
-                          เต็มแล้ว
-                        </span>
-                      )}
-                      <span className="bg-blue-50 text-blue-700 text-[9px] font-semibold px-2 py-0.5 rounded-full border border-blue-200">
-                        {c.category || "เวิร์กชอป"}
-                      </span>
-                    </div>
-
-                    <h3 className="font-bold text-sm md:text-base text-gray-900 leading-snug mb-1 line-clamp-2">
-                      {c.name}
-                    </h3>
-                    
-                    {c.instructor && c.instructor !== "ไม่ระบุผู้สอน" && (
-                      <p className="text-gray-500 text-xs mb-3">
-                        ผู้สอน: {c.instructor}
-                      </p>
-                    )}
-
-                    <div className="mt-auto pt-3 border-t border-gray-100 flex flex-col gap-2">
-                      <div className="flex justify-between items-start text-xs">
-                        <div className="flex items-start gap-1 w-2/3 pr-2">
-                          <Calendar className="w-3 h-3 shrink-0 mt-0.5 text-gray-400" />
-                          <div className="flex flex-col">
-                            <span className="font-medium text-gray-900 leading-tight">
-                              {dateStrs.join(', ')}
-                            </span>
-                            <span className="text-[9px] text-gray-500 mt-0.5 leading-tight">
-                              {timeStrs.join(', ')}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right flex flex-col items-end shrink-0">
-                          <span className={c.anyAvailable ? "text-green-600 font-medium text-[9px] bg-green-50 px-1.5 py-0.5 rounded border border-green-100" : "text-gray-500 font-medium text-[9px] bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200"}>
-                            จองแล้ว {c.totalBookedSeats}/{c.totalMaxSeats}
-                          </span>
-                        </div>
-                      </div>
-                      
-                      <div className="font-bold text-lg text-gray-900">
-                        ฿{c.price.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </CarouselItem>
-          );
-        })}
+        {uniqueClasses.map((c) => (
+          <CarouselItem key={c.id} className="pl-4 basis-[85%] sm:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+            <ClassCard c={{ ...c, bookedSeats: c.bookings.reduce((sum: number, b: any) => sum + b.seats, 0) }} />
+          </CarouselItem>
+        ))}
       </CarouselContent>
       <CarouselPrevious className="hidden md:flex" />
       <CarouselNext className="hidden md:flex" />

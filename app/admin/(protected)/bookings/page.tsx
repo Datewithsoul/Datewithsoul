@@ -22,13 +22,15 @@ import { bangkokToday } from "@/lib/bangkok-date";
 import { AdminCustomerName } from "@/components/admin-customer-name";
 
 export default async function AdminBookings(props: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; from?: string; to?: string; page?: string }>;
 }) {
   const searchParams = await props.searchParams;
   const query = searchParams?.q ?? "";
   const status = searchParams?.status ?? "ALL";
+  const from = searchParams?.from ?? "";
+  const to = searchParams?.to ?? "";
 
-  const whereCondition = buildAdminBookingWhere({ q: query, status });
+  const whereCondition = buildAdminBookingWhere({ q: query, status, from, to });
 
   const currentPage = Number(searchParams?.page) || 1;
   const pageSize = 20;
@@ -94,6 +96,8 @@ export default async function AdminBookings(props: {
   const exportParams = new URLSearchParams();
   if (query) exportParams.set("q", query);
   if (status !== "ALL") exportParams.set("status", status);
+  if (from) exportParams.set("from", from);
+  if (to) exportParams.set("to", to);
   const exportHref = `/api/admin/export/bookings?${exportParams.toString()}`;
 
   const groupedBookings = bookings.reduce<BookingTableRow[]>((acc, booking) => {
@@ -146,7 +150,7 @@ export default async function AdminBookings(props: {
             download
             className="inline-flex h-9 items-center gap-2 border border-[#ddd4c8] bg-white px-3.5 text-sm font-medium text-[#3d3229] transition-colors hover:bg-[#f7f4ef]"
           >
-            <Download className="h-4 w-4" aria-hidden="true" /> ดาวน์โหลด CSV
+            <Download className="h-4 w-4" aria-hidden="true" /> ดาวน์โหลด Excel
           </a>
         </div>
         

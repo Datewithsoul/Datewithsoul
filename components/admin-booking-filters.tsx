@@ -29,6 +29,8 @@ export function AdminBookingFilters() {
 
   const currentSearch = searchParams.get("q") ?? "";
   const currentStatus = searchParams.get("status") ?? "ALL";
+  const currentFrom = searchParams.get("from") ?? "";
+  const currentTo = searchParams.get("to") ?? "";
 
   const [search, setSearch] = useState(currentSearch);
   const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
@@ -54,12 +56,12 @@ export function AdminBookingFilters() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
-  const handleStatusChange = (value: string | null) => {
+  const setParam = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value && value !== "ALL") {
-      params.set("status", value);
+      params.set(key, value);
     } else {
-      params.delete("status");
+      params.delete(key);
     }
     params.set("page", "1");
 
@@ -81,7 +83,7 @@ export function AdminBookingFilters() {
         />
       </div>
       <div className="w-full sm:w-[200px]">
-        <Select value={currentStatus} onValueChange={handleStatusChange}>
+        <Select value={currentStatus} onValueChange={(value) => setParam("status", value)}>
           <SelectTrigger className="bg-[#fcfbf9] border-[#ddd4c8] focus:ring-[#8f3b2c]">
             <SelectValue placeholder="สถานะทั้งหมด">
               {STATUS_LABELS[currentStatus]}
@@ -98,6 +100,27 @@ export function AdminBookingFilters() {
             <SelectItem value="COMPLETED">เรียนแล้ว</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+      <div className="flex items-center gap-2 text-sm text-[#6a5d50]">
+        <label htmlFor="booking-from" className="shrink-0">วันเรียน</label>
+        <Input
+          id="booking-from"
+          type="date"
+          aria-label="วันเรียนตั้งแต่"
+          className="w-auto bg-[#fcfbf9] border-[#ddd4c8] focus-visible:ring-[#8f3b2c]"
+          value={currentFrom}
+          max={currentTo || undefined}
+          onChange={(e) => setParam("from", e.target.value || null)}
+        />
+        <span aria-hidden="true">ถึง</span>
+        <Input
+          type="date"
+          aria-label="วันเรียนถึง"
+          className="w-auto bg-[#fcfbf9] border-[#ddd4c8] focus-visible:ring-[#8f3b2c]"
+          value={currentTo}
+          min={currentFrom || undefined}
+          onChange={(e) => setParam("to", e.target.value || null)}
+        />
       </div>
       {isPending && <span className="text-sm text-[#6a5d50]">กำลังโหลด...</span>}
     </div>
