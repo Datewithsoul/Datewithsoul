@@ -163,6 +163,18 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     ],
   },
   {
+    key: "ADMIN_MOVED_BOOKING_USER",
+    title: "แอดมินเปลี่ยนรอบเรียนให้ (ส่งให้ลูกค้า)",
+    description: "ส่งหาลูกค้าเมื่อแอดมินกดเปลี่ยนรอบเรียนให้เองจากหน้าการจอง",
+    category: "CUSTOMER",
+    defaultContent: `ทีมงานได้เปลี่ยนรอบเรียนของคุณเป็น "{{newClassName}}" เรียบร้อยแล้ว\n(หมายเหตุ: สามารถเปลี่ยนรอบเรียนได้เพียง 1 ครั้งต่อการจอง) หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่ค่ะ`,
+    variables: [
+      { name: "userName", label: "ชื่อลูกค้า", example: "คุณสมชาย" },
+      { name: "className", label: "ชื่อคลาสเดิม", example: "Ceramic Workshop (รอบเช้า)" },
+      { name: "newClassName", label: "ชื่อคลาสใหม่", example: "Ceramic Workshop (รอบบ่าย)" },
+    ],
+  },
+  {
     key: "REQUEST_CHANGE_APPROVED_USER",
     title: "อนุมัติคำขอเปลี่ยนรอบเรียน (ส่งให้ลูกค้า)",
     description: "ส่งหาลูกค้าเมื่อแอดมินกดอนุมัติการเปลี่ยนรอบเรียน",

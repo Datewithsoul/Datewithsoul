@@ -2,16 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { BookingGroupStatus, BookingStatus, PaymentStatus } from "@/app/generated/prisma";
+import { BookingGroupStatus, BookingStatus, PaymentStatus, RequestStatus, RequestType } from "@/app/generated/prisma";
+import { formatClassEventLabel } from "@/lib/class-event-label";
 import {
   COURSE_CHANGE_LIMIT_MESSAGE,
+  MAX_COURSE_CHANGES,
   canChangeCourse,
   isBookingStatus,
   paymentStatusForBooking,
   type AppBookingStatus,
 } from "@/lib/booking-status";
 import { requireAdmin } from "@/lib/require-admin";
-import { sendLineMessage, sendTemplatedLineMessage } from "@/lib/line";
+import { sendTemplatedLineMessage } from "@/lib/line";
 
 function isBookingGroupStatus(status: string): status is BookingGroupStatus {
   return (Object.values(BookingGroupStatus) as string[]).includes(status);
@@ -324,8 +326,16 @@ export async function updateGroupBookingStatus(groupId: string, status: string, 
   return { success: true };
 }
 
+// Bookings that hold a seat and can be moved. A pending cancellation has to be decided first.
+const MOVABLE_BOOKING_STATUSES: BookingStatus[] = [
+  BookingStatus.PENDING_PAYMENT,
+  BookingStatus.PAYMENT_REVIEW,
+  BookingStatus.CONFIRMED,
+  BookingStatus.CHANGE_REQUESTED,
+];
+
 export async function changeBookingClass(bookingId: string, newClassEventId: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
@@ -336,8 +346,12 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
     return { success: false, error: "ไม่พบรายการจอง" };
   }
 
-  if (booking.status === BookingStatus.CANCELLED) {
-    return { success: false, error: "ไม่สามารถเปลี่ยนรอบของการจองที่ยกเลิกแล้วได้" };
+  if (booking.status === BookingStatus.CANCELLATION_REQUESTED) {
+    return { success: false, error: "การจองนี้มีคำขอยกเลิกที่รอตรวจสอบ กรุณาอนุมัติหรือปฏิเสธคำขอก่อน" };
+  }
+
+  if (!MOVABLE_BOOKING_STATUSES.includes(booking.status)) {
+    return { success: false, error: "ไม่สามารถเปลี่ยนรอบของการจองสถานะนี้ได้" };
   }
 
   if (booking.classEventId === newClassEventId) {
@@ -352,7 +366,7 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
     where: { id: newClassEventId },
   });
 
-  if (!newClassEvent) {
+  if (!newClassEvent || newClassEvent.deletedAt || newClassEvent.status === "CANCELLED") {
     return { success: false, error: "ไม่พบรอบเรียนที่เลือก" };
   }
 
@@ -363,39 +377,63 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
     };
   }
 
-  await prisma.$transaction(async (tx) => {
-    // คืนที่นั่งให้รอบเดิม
-    await tx.classEvent.update({
-      where: { id: booking.classEventId },
-      data: { totalSeats: { increment: booking.seats } },
-    });
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Take the seats only if they're still there (same pattern as lib/expire-bookings.ts)
+      const reserved = await tx.classEvent.updateMany({
+        where: { id: newClassEventId, totalSeats: { gte: booking.seats } },
+        data: { totalSeats: { decrement: booking.seats } },
+      });
+      if (reserved.count !== 1) throw new Error("ที่นั่งในรอบที่เลือกไม่เพียงพอ");
 
-    // ลดที่นั่งในรอบใหม่
-    await tx.classEvent.update({
-      where: { id: newClassEventId },
-      data: { totalSeats: { decrement: booking.seats } },
-    });
+      await tx.classEvent.update({
+        where: { id: booking.classEventId },
+        data: { totalSeats: { increment: booking.seats } },
+      });
 
-    // อัปเดต booking ให้ชี้ไปรอบใหม่
-    await tx.booking.update({
-      where: { id: bookingId },
-      data: { 
-        classEventId: newClassEventId,
-        changeCount: { increment: 1 }
-      },
-    });
-  });
+      // Conditional on what was read, so a customer request, expiry or second admin in between makes this fail
+      const moved = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          classEventId: booking.classEventId,
+          status: booking.status,
+          changeCount: { lt: MAX_COURSE_CHANGES },
+        },
+        data: {
+          classEventId: newClassEventId,
+          changeCount: { increment: 1 },
+          ...(booking.status === BookingStatus.CHANGE_REQUESTED && { status: BookingStatus.CONFIRMED }),
+        },
+      });
+      if (moved.count !== 1) throw new Error("การจองนี้เปลี่ยนไปแล้ว กรุณารีเฟรชหน้า");
 
-  // แจ้งลูกค้าทาง LINE
-  if (booking.user.lineId) {
-    const dateStr = newClassEvent.date.toLocaleDateString("th-TH", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
+      // The customer's own pending change request is settled by this move
+      await tx.changeRequest.updateMany({
+        where: { bookingId, status: RequestStatus.PENDING, type: RequestType.COURSE_CHANGE },
+        data: {
+          status: RequestStatus.APPROVED,
+          adminDecision: "APPROVED",
+          adminReason: "แอดมินเปลี่ยนรอบให้โดยตรง",
+          approvedById: admin.id,
+          requestedEventId: newClassEventId,
+          completedAt: new Date(),
+        },
+      });
     });
-    const message = `ทีมงานได้ยืนยันการเปลี่ยนรอบเรียนของคุณเป็น "${newClassEvent.name}" วันที่ ${dateStr} เวลา ${newClassEvent.startTime}–${newClassEvent.endTime} น.\n(หมายเหตุ: สามารถเปลี่ยนวันเรียนได้เพียง 1 ครั้งเท่านั้น) หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่ค่ะ`;
-    await sendLineMessage(booking.user.lineId, message);
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "เปลี่ยนรอบไม่สำเร็จ" };
   }
+
+  await sendTemplatedLineMessage(
+    booking.user.lineId,
+    "ADMIN_MOVED_BOOKING_USER",
+    {
+      userName: booking.user.name,
+      className: formatClassEventLabel(booking.classEvent),
+      newClassName: formatClassEventLabel(newClassEvent),
+    },
+    { userId: booking.userId, bookingId: booking.id, type: "ADMIN_MOVED_BOOKING" }
+  );
 
   revalidateBookingPages();
   return { success: true };
@@ -416,6 +454,17 @@ export async function adminCreateBooking(formData: FormData) {
 
   if (!classEventId || isNaN(seats) || seats <= 0) {
     return { success: false, error: "ข้อมูลการจองไม่ครบถ้วนหรือไม่ถูกต้อง" };
+  }
+
+  // Checked before a new customer is created, so a full round doesn't leave an orphan user behind
+  const classEvent = await prisma.classEvent.findUnique({ where: { id: classEventId } });
+
+  if (!classEvent || classEvent.deletedAt) {
+    return { success: false, error: "ไม่พบข้อมูลคอร์สเรียน" };
+  }
+
+  if (classEvent.totalSeats < seats) {
+    return { success: false, error: `ที่นั่งไม่เพียงพอ (เหลือ ${classEvent.totalSeats} ที่)` };
   }
 
   let user = null;
@@ -440,44 +489,40 @@ export async function adminCreateBooking(formData: FormData) {
     return { success: false, error: "กรุณาเลือกลูกค้า หรือระบุชื่อลูกค้าใหม่" };
   }
 
-  const classEvent = await prisma.classEvent.findUnique({ where: { id: classEventId } });
-
-  if (!classEvent) {
-    return { success: false, error: "ไม่พบข้อมูลคอร์สเรียน" };
-  }
-
-  if (classEvent.totalSeats < seats) {
-    return { success: false, error: `ที่นั่งไม่เพียงพอ (เหลือ ${classEvent.totalSeats} ที่)` };
-  }
-
   const totalPrice = classEvent.price * seats;
+  let booking;
+  try {
+    booking = await prisma.$transaction(async (tx) => {
+      // Take the seats only if they're still there; a customer may have booked them since the check above
+      const reserved = await tx.classEvent.updateMany({
+        where: { id: classEventId, totalSeats: { gte: seats } },
+        data: { totalSeats: { decrement: seats } },
+      });
+      if (reserved.count !== 1) throw new Error("ที่นั่งไม่เพียงพอ มีลูกค้าจองไปก่อนแล้ว กรุณารีเฟรชหน้า");
 
-  const booking = await prisma.$transaction(async (tx) => {
-    await tx.classEvent.update({
-      where: { id: classEventId },
-      data: { totalSeats: { decrement: seats } },
+      const b = await tx.booking.create({
+        data: {
+          userId: user!.id,
+          classEventId,
+          seats,
+          totalPrice,
+          note,
+          status: markAsPaid ? BookingStatus.CONFIRMED : BookingStatus.PENDING_PAYMENT,
+        },
+      });
+
+      await tx.payment.create({
+        data: {
+          bookingId: b.id,
+          status: markAsPaid ? PaymentStatus.VERIFIED : PaymentStatus.UNPAID,
+        },
+      });
+
+      return b;
     });
-
-    const b = await tx.booking.create({
-      data: {
-        userId: user!.id,
-        classEventId,
-        seats,
-        totalPrice,
-        note,
-        status: markAsPaid ? BookingStatus.CONFIRMED : BookingStatus.PENDING_PAYMENT,
-      },
-    });
-
-    await tx.payment.create({
-      data: {
-        bookingId: b.id,
-        status: markAsPaid ? PaymentStatus.VERIFIED : PaymentStatus.UNPAID,
-      },
-    });
-
-    return b;
-  });
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "สร้างการจองไม่สำเร็จ" };
+  }
 
   if (user.lineId) {
     const formattedDate = classEvent.date.toLocaleDateString("th-TH", {
