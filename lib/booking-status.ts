@@ -47,6 +47,19 @@ export function canSubmitBookingRequest(classDate: Date, now = new Date()) {
   return bangkokToday(now) <= addDays(new Date(classDate), -REQUEST_DEADLINE_DAYS);
 }
 
+export const LATE_CHANGE_SAME_MONTH_MESSAGE = `เหลือไม่ถึง ${REQUEST_DEADLINE_DAYS} วันก่อนวันเรียน เปลี่ยนได้เฉพาะรอบในเดือนเดียวกับรอบเดิม`;
+
+/**
+ * Round change rule: any round before the deadline; after it, only a round in the same calendar month
+ * as the booked class. Class dates are stored as UTC midnight of the Bangkok date, so UTC month is the Bangkok month.
+ */
+export function canRequestCourseChange(classDate: Date, targetDate: Date, now = new Date()) {
+  if (canSubmitBookingRequest(classDate, now)) return true;
+  const from = new Date(classDate);
+  const to = new Date(targetDate);
+  return from.getUTCFullYear() === to.getUTCFullYear() && from.getUTCMonth() === to.getUTCMonth();
+}
+
 // A booking can be moved to another round at most this many times (customer request or admin change)
 export const MAX_COURSE_CHANGES = 1;
 export const COURSE_CHANGE_LIMIT_MESSAGE = `สามารถเปลี่ยนรอบเรียนได้เพียง ${MAX_COURSE_CHANGES} ครั้งต่อการจอง`;

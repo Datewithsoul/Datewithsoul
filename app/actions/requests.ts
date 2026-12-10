@@ -7,8 +7,10 @@ import { notifyAdminsTemplated, sendTemplatedLineMessage } from "@/lib/line";
 import { createClient } from "@/utils/supabase/server";
 import {
   COURSE_CHANGE_LIMIT_MESSAGE,
+  LATE_CHANGE_SAME_MONTH_MESSAGE,
   REQUEST_DEADLINE_DAYS,
   canChangeCourse,
+  canRequestCourseChange,
   canSubmitBookingRequest,
 } from "@/lib/booking-status";
 import { formatClassEventLabel } from "@/lib/class-event-label";
@@ -63,10 +65,10 @@ export async function createChangeRequest(
       return { success: false, error: COURSE_CHANGE_LIMIT_MESSAGE };
     }
 
-    if (!canSubmitBookingRequest(booking.classEvent.date)) {
+    if (type === RequestType.CANCELLATION && !canSubmitBookingRequest(booking.classEvent.date)) {
       return {
         success: false,
-        error: `ขอเปลี่ยนรอบหรือยกเลิกได้ล่วงหน้าอย่างน้อย ${REQUEST_DEADLINE_DAYS} วันก่อนวันเรียน กรุณาติดต่อแอดมินทาง LINE`,
+        error: `ขอยกเลิกได้ล่วงหน้าอย่างน้อย ${REQUEST_DEADLINE_DAYS} วันก่อนวันเรียน กรุณาติดต่อแอดมินทาง LINE`,
       };
     }
 
@@ -76,6 +78,9 @@ export async function createChangeRequest(
         : null;
     if (type === RequestType.COURSE_CHANGE && (!requestedEvent || requestedEvent.deletedAt)) {
       return { success: false, error: "ไม่พบรอบเรียนที่เลือก" };
+    }
+    if (requestedEvent && !canRequestCourseChange(booking.classEvent.date, requestedEvent.date)) {
+      return { success: false, error: `${LATE_CHANGE_SAME_MONTH_MESSAGE} หากจำเป็นกรุณาติดต่อแอดมินทาง LINE` };
     }
 
     const created = await prisma.$transaction(async (tx) => {

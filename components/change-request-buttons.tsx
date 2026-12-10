@@ -11,7 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   COURSE_CHANGE_LIMIT_MESSAGE,
   COURSE_CHANGE_ONCE_WARNING,
+  LATE_CHANGE_SAME_MONTH_MESSAGE,
   canChangeCourse,
+  canRequestCourseChange,
   canSubmitBookingRequest,
 } from "@/lib/booking-status";
 import { bangkokToday } from "@/lib/bangkok-date";
@@ -41,8 +43,13 @@ export function ChangeRequestButtons({ bookingId, classDate, changeCount, availa
     return <span className="text-xs text-red-500 font-medium">*เลยวันและเวลาคลาสเรียนแล้ว ไม่สามารถขอเปลี่ยนรอบได้</span>;
   }
 
+  const isLate = !canSubmitBookingRequest(classDate);
   // Base UI shows the raw value (the round id) in the trigger unless it is given the labels
-  const roundOptions = availableClasses.map((c) => ({ value: c.id, label: formatClassEventLabel(c) }));
+  const roundOptions = availableClasses
+    .filter((c) => canRequestCourseChange(classDate, c.date))
+    .map((c) => ({ value: c.id, label: formatClassEventLabel(c) }));
+  const isChangePolicy = policyFor === RequestType.COURSE_CHANGE;
+  const changeNotice = isLate ? `${LATE_CHANGE_SAME_MONTH_MESSAGE} ${COURSE_CHANGE_ONCE_WARNING}` : COURSE_CHANGE_ONCE_WARNING;
 
   const acceptPolicy = () => {
     setOpenDialog(policyFor);
@@ -106,8 +113,8 @@ export function ChangeRequestButtons({ bookingId, classDate, changeCount, availa
       <RequestPolicyDialog
         open={policyFor !== null}
         requestLabel={policyFor === RequestType.CANCELLATION ? "ยกเลิกการจอง" : "เปลี่ยนรอบเรียน"}
-        allowed={canSubmitBookingRequest(classDate)}
-        notice={policyFor === RequestType.COURSE_CHANGE ? COURSE_CHANGE_ONCE_WARNING : undefined}
+        allowed={isChangePolicy ? !isLate || roundOptions.length > 0 : !isLate}
+        notice={isChangePolicy ? changeNotice : undefined}
         onCancel={() => setPolicyFor(null)}
         onAccept={acceptPolicy}
       />
@@ -116,7 +123,10 @@ export function ChangeRequestButtons({ bookingId, classDate, changeCount, availa
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>ขอเปลี่ยนรอบเรียน</DialogTitle>
-            <DialogDescription>กรุณาเลือกรอบเรียนที่ต้องการเปลี่ยน แอดมินจะตรวจสอบที่นั่งว่างและแจ้งผลผ่าน LINE OA</DialogDescription>
+            <DialogDescription>
+              กรุณาเลือกรอบเรียนที่ต้องการเปลี่ยน แอดมินจะตรวจสอบที่นั่งว่างและแจ้งผลผ่าน LINE OA
+              {isLate && <span className="mt-1 block font-medium text-brand-red">{LATE_CHANGE_SAME_MONTH_MESSAGE}</span>}
+            </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">

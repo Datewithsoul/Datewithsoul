@@ -9,7 +9,7 @@ import type { RequestType } from "@/app/generated/prisma";
 import type { ClassEventOption } from "@/components/admin-change-class-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { REQUEST_DEADLINE_DAYS, canSubmitBookingRequest } from "@/lib/booking-status";
+import { REQUEST_DEADLINE_DAYS, canRequestCourseChange, canSubmitBookingRequest } from "@/lib/booking-status";
 import { BOOKING_CHANGE_POLICY, BOOKING_CHANGE_POLICY_PATH } from "@/lib/booking-policy";
 
 const SEATS_FULL_ERROR = "ที่นั่งในรอบที่เลือกไม่เพียงพอ";
@@ -36,7 +36,10 @@ export function RequestActions({ requestId, type, classDate, events, requestedSe
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const isCancellation = type === "CANCELLATION";
-  const isPastDeadline = !canSubmitBookingRequest(classDate);
+  // A late round change to the same month is allowed, so it isn't flagged
+  const requestedDate = events.find((e) => e.id === requestedEventId)?.date;
+  const isPastDeadline =
+    isCancellation || !requestedDate ? !canSubmitBookingRequest(classDate) : !canRequestCourseChange(classDate, requestedDate);
   const approveLabel = isCancellation ? "อนุมัติการยกเลิก" : "อนุมัติ";
 
   const handleApprove = (overrideId?: string) => {
