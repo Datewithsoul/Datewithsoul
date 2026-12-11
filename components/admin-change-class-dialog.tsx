@@ -13,13 +13,24 @@ export type ClassEventOption = {
   totalSeats: number;
 };
 
+type ClassLabelFields = Pick<ClassEventOption, "name" | "date" | "startTime" | "endTime">;
+
+function classLabel(ce: ClassLabelFields) {
+  const date = new Date(ce.date).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+  return `${ce.name} · ${date} ${ce.startTime}–${ce.endTime} น.`;
+}
+
 export function AdminChangeClassDialog({
   bookingId,
+  customerName,
+  currentClass,
   currentClassEventId,
   seats,
   classEvents,
 }: {
   bookingId: string;
+  customerName: string;
+  currentClass: ClassLabelFields;
   currentClassEventId: string;
   seats: number;
   classEvents: ClassEventOption[];
@@ -29,10 +40,13 @@ export function AdminChangeClassDialog({
   const [selected, setSelected] = useState(currentClassEventId);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const selectedClass = classEvents.find((ce) => ce.id === selected);
 
   function handleOpen() {
     setSelected(currentClassEventId);
     setError(null);
+    setConfirming(false);
     setOpen(true);
   }
 
@@ -80,7 +94,22 @@ export function AdminChangeClassDialog({
               </button>
             </div>
 
-            {/* Class event list */}
+            {confirming && selectedClass ? (
+              <div className="flex flex-col gap-3 text-sm text-[#3d3229]">
+                <p>
+                  ยืนยันย้ายรอบของ <span className="font-semibold">{customerName}</span> ({seats} ที่นั่ง)
+                </p>
+                <div className="rounded border border-[#ddd4c8] bg-[#fafaf7] p-3">
+                  <div className="text-xs text-[#6a5d50]">จากรอบเดิม</div>
+                  <div className="font-medium">{classLabel(currentClass)}</div>
+                </div>
+                <div className="rounded border border-[#8a6d1f] bg-[#fdf8ee] p-3">
+                  <div className="text-xs text-[#6a5d50]">ไปรอบใหม่</div>
+                  <div className="font-medium">{classLabel(selectedClass)}</div>
+                </div>
+                <p className="text-xs text-[#6a5d50]">ระบบจะส่ง LINE แจ้งลูกค้าทันทีหลังยืนยัน</p>
+              </div>
+            ) : (
             <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
               {classEvents.map((ce) => {
                 const isSelected = ce.id === selected;
@@ -138,6 +167,7 @@ export function AdminChangeClassDialog({
                 );
               })}
             </div>
+            )}
 
             {error && <p className="mt-3 text-xs text-[#8f3b2c]">{error}</p>}
 
@@ -145,18 +175,19 @@ export function AdminChangeClassDialog({
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                disabled={isPending}
+                onClick={() => (confirming ? setConfirming(false) : setOpen(false))}
                 className="inline-flex h-8 items-center rounded border border-[#ddd4c8] bg-white px-4 text-xs text-[#6a5d50] hover:border-[#c4a85e] hover:text-[#3d3229]"
               >
-                ยกเลิก
+                {confirming ? "ย้อนกลับ" : "ยกเลิก"}
               </button>
               <button
                 type="button"
                 disabled={isPending || selected === currentClassEventId}
-                onClick={handleSubmit}
+                onClick={() => (confirming ? handleSubmit() : setConfirming(true))}
                 className="admin-btn-primary inline-flex h-8 items-center px-4 text-xs disabled:opacity-50"
               >
-                {isPending ? "กำลังบันทึก..." : "ยืนยันเปลี่ยนรอบ"}
+                {isPending ? "กำลังบันทึก..." : confirming ? "ยืนยันย้ายรอบ" : "ถัดไป"}
               </button>
             </div>
           </div>

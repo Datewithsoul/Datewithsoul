@@ -46,7 +46,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { title: "ผู้ใช้งาน", url: "/admin/users", icon: Users },
       { title: "แจ้งเตือน LINE", url: "/admin/notifications", icon: Bell },
       { title: "รายงาน", url: "/admin/reports", icon: BarChart3 },
-      { title: "ประวัติตรวจสลิป", url: "/admin/audit-logs", icon: History },
+      { title: "ประวัติตรวจสลิป/ย้ายรอบ", url: "/admin/audit-logs", icon: History },
       { title: "โค้ดส่วนลด", url: "/admin/promo-codes", icon: Ticket },
       { title: "บัญชีรับชำระเงิน", url: "/admin/payment-settings", icon: Landmark },
     ],

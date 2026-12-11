@@ -246,6 +246,8 @@ export default async function AdminBookings(props: {
                       <div className="flex-1">
                         <AdminChangeClassDialog
                           bookingId={b.id}
+                          customerName={b.user.name}
+                          currentClass={b.classEvent}
                           currentClassEventId={b.classEventId}
                           seats={b.seats}
                           classEvents={classEvents}

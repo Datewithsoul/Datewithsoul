@@ -5,9 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { BookingGroupStatus, BookingStatus, PaymentStatus, RequestStatus, RequestType } from "@/app/generated/prisma";
 import { formatClassEventLabel } from "@/lib/class-event-label";
 import {
-  COURSE_CHANGE_LIMIT_MESSAGE,
-  MAX_COURSE_CHANGES,
-  canChangeCourse,
   isBookingStatus,
   paymentStatusForBooking,
   type AppBookingStatus,
@@ -358,9 +355,7 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
     return { success: false, error: "รอบเรียนที่เลือกเป็นรอบเดิมอยู่แล้ว" };
   }
 
-  if (!canChangeCourse(booking.changeCount)) {
-    return { success: false, error: COURSE_CHANGE_LIMIT_MESSAGE };
-  }
+  // No MAX_COURSE_CHANGES check here: admins may move a booking again (e.g. to fix a wrong move)
 
   const newClassEvent = await prisma.classEvent.findUnique({
     where: { id: newClassEventId },
@@ -397,7 +392,6 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
           id: bookingId,
           classEventId: booking.classEventId,
           status: booking.status,
-          changeCount: { lt: MAX_COURSE_CHANGES },
         },
         data: {
           classEventId: newClassEventId,
@@ -408,7 +402,7 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
       if (moved.count !== 1) throw new Error("การจองนี้เปลี่ยนไปแล้ว กรุณารีเฟรชหน้า");
 
       // The customer's own pending change request is settled by this move
-      await tx.changeRequest.updateMany({
+      const settled = await tx.changeRequest.updateMany({
         where: { bookingId, status: RequestStatus.PENDING, type: RequestType.COURSE_CHANGE },
         data: {
           status: RequestStatus.APPROVED,
@@ -419,6 +413,24 @@ export async function changeBookingClass(bookingId: string, newClassEventId: str
           completedAt: new Date(),
         },
       });
+
+      // No request to settle: still record the move as an approved change, so the history shows it
+      if (settled.count === 0) {
+        await tx.changeRequest.create({
+          data: {
+            bookingId,
+            userId: booking.userId,
+            type: RequestType.COURSE_CHANGE,
+            originalEventId: booking.classEventId,
+            requestedEventId: newClassEventId,
+            status: RequestStatus.APPROVED,
+            adminDecision: "APPROVED",
+            adminReason: "แอดมินเปลี่ยนรอบให้โดยตรง",
+            approvedById: admin.id,
+            completedAt: new Date(),
+          },
+        });
+      }
     });
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : "เปลี่ยนรอบไม่สำเร็จ" };

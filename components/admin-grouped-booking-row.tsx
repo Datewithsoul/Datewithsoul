@@ -80,6 +80,8 @@ export function AdminGroupedBookingRow({
           {b.status !== "CANCELLED" ? (
             <AdminChangeClassDialog
               bookingId={b.id}
+              customerName={b.user.name}
+              currentClass={b.classEvent}
               currentClassEventId={b.classEventId}
               seats={b.seats}
               classEvents={classEvents}
@@ -170,6 +172,8 @@ export function AdminGroupedBookingRow({
             {b.status !== "CANCELLED" ? (
               <AdminChangeClassDialog
                 bookingId={b.id}
+                customerName={b.user.name}
+                currentClass={b.classEvent}
                 currentClassEventId={b.classEventId}
                 seats={b.seats}
                 classEvents={classEvents}
